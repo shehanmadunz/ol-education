@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ordinary Level Exam Pre Training Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- EmailJS SDK Integration -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <script type="text/javascript">
+        (function() {
+            emailjs.init("9_fNPW5oayLMAm3vE"); // Your Public Key
+        })();
+    </script>
+
+    <style>
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+        }
+        .dark .glass {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        @keyframes fadeOut { to { opacity: 0; visibility: hidden; } }
+        .splash-active { animation: fadeOut 0.5s forwards; animation-delay: 1.5s; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+        .pulse-img { animation: pulse 1s infinite ease-in-out; }
+        body { transition: background 0.3s, color 0.3s; overflow-x: hidden; }
+        .sidebar { transition: transform 0.3s ease; z-index: 1000; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-thumb { background: rgba(59, 130, 246, 0.5); border-radius: 10px; }
+    </style>
+
+    <!-- Firebase SDK Imports using Import Map -->
+    <script type="importmap">
+      {
+        "imports": {
+          "firebase/app": "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js",
+          "firebase/database": "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js"
+        }
+      }
+    </script>
+</head>
+<body class="bg-gray-100 text-gray-900 dark:bg-slate-950 dark:text-gray-100 font-sans" id="custom-body">
+
+    <!-- Splash Window Update -->
+    <div id="splash" class="fixed inset-0 z-[9999] bg-white dark:bg-slate-900 flex items-center justify-center splash-active">
+        <div class="w-1/3 aspect-square flex items-center justify-center pulse-img rounded-3xl overflow-hidden shadow-2xl">
+            <img src="logo.png" alt="Logo" class="w-full h-full object-cover">
+        </div>
+    </div>
+
+    <header class="p-5 flex justify-between items-center bg-white/80 dark:bg-slate-900/80 backdrop-blur-md sticky top-0 z-50 shadow-sm">
+        <div id="nav-left">
+            <button onclick="toggleSidebar(event)" class="text-3xl hover:text-blue-500 transition">☰</button>
+        </div>
+        <div class="text-center flex-1">
+            <h1 id="main-hub-title" class="text-2xl md:text-4xl font-bold italic"><i><b>Ordinary Level Exam Pre Training Hub</b></i></h1>
+        </div>
+        <div id="nav-right" class="flex items-center gap-4">
+            <span id="display-username" class="hidden font-bold px-3 py-1 rounded-full text-slate-900 dark:text-white" style="color: inherit;"></span>
+            <button id="signin-btn" data-translate="signin" onclick="openModal('signin-modal')" class="bg-blue-600 text-white px-6 py-2 rounded-xl font-bold hover:bg-blue-700 transition shadow-lg">Sign In</button>
+            <button id="logout-btn" data-translate="logout" onclick="logout()" class="hidden bg-red-600 text-white px-4 py-2 rounded-xl font-bold">Logout</button>
+        </div>
+    </header>
+
+    <div id="sidebar-left" class="fixed inset-y-0 left-0 w-72 bg-white dark:bg-slate-900 shadow-2xl sidebar -translate-x-full flex flex-col text-slate-900 dark:text-white">
+        <div class="p-6 flex-1 overflow-y-auto">
+            <div class="flex justify-between items-center border-b pb-2 mb-10">
+                <h2 id="sidebar-title" data-translate="main_menu" class="text-xl font-bold">Main Menu</h2>
+                <button id="sidebar-right-icon" onclick="toggleSidebar(event)" class="text-2xl hover:text-blue-500 transition hidden">☰</button>
+            </div>
+            <nav class="space-y-4">
+                <a href="#" data-translate="home" onclick="location.reload()" class="block p-3 rounded-lg hover:bg-blue-50 dark:hover:bg-slate-800 transition text-slate-900 dark:text-white">Home</a>
+                
+                <button id="admin-publish-btn" data-translate="publish_file" onclick="openModal('admin-publish-modal')" class="hidden w-full text-left p-3 rounded-lg bg-green-600 text-white font-bold hover:bg-green-700 transition shadow-md">
+                    📤 Publish File
+                </button>
+                <button id="admin-view-polls-btn" onclick="openAddedPollsModal()" class="hidden w-full text-left p-3 rounded-lg bg-purple-600 text-white font-bold hover:bg-purple-700 transition shadow-md">
+                    📊 Added Polls
+                </button>
+                
+                <!-- Main Admin Control Panel Button -->
+                <button id="admin-control-panel-btn" onclick="openModal('control-panel-modal'); renderAdminDashboardInfo();" class="hidden w-full text-left p-3 rounded-lg bg-amber-600 text-white font-bold hover:bg-amber-700 transition shadow-md">
+                    🛠️ Control Panel
+                </button>
+
+                <!-- Sub-Admin Specific Profile Settings Button -->
+                <button id="subadmin-profile-btn" onclick="openSubAdminProfileSettings()" class="hidden w-full text-left p-3 rounded-lg bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition shadow-md">
+                    👤 Profile Settings
+                </button>
+
+                <button id="user-account-btn" data-translate="account_settings" onclick="openAccountSettings()" class="hidden w-full text-left p-3 rounded-lg bg-blue-600 text-white font-bold hover:bg-blue-700 transition shadow-md">
+                    👤 Account Settings
+                </button>
+            </nav>
+        </div>
+        <div class="p-6 border-t">
+            <button onclick="openModal('settings-modal')" class="w-full flex items-center justify-center gap-2 p-3 bg-gray-200 dark:bg-slate-800 rounded-xl font-bold hover:bg-gray-300 transition text-slate-900 dark:text-white">
+                ⚙️ <span data-translate="settings">Settings</span>
+            </button>
+        </div>
+    </div>
+
+    <main class="max-w-7xl mx-auto p-6 space-y-10">
+        <section id="announcement-section" class="relative bg-white dark:bg-slate-800 p-8 rounded-3xl shadow-xl min-h-[300px] flex items-center justify-center overflow-hidden">
+            <div id="announcement-container" class="w-full h-full flex flex-col items-center justify-center space-y-4 text-slate-900 dark:text-white">
+                <p data-translate="news_placeholder" class="text-gray-400 italic">පුවත් සහ නිවේදන මෙහි දර්ශනය වේ (Admin setup required)</p>
+            </div>
+            <div id="admin-news-controls" class="hidden absolute top-4 right-4 flex gap-2">
+                <button onclick="openModal('news-upload-modal')" class="bg-blue-600 text-white p-2 rounded-full shadow-lg w-10 h-10 flex items-center justify-center font-bold text-xl">+</button>
+            </div>
+        </section>
+
+        <div id="subjects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 hidden"></div>
+
+        <div id="welcome-msg" class="text-center py-20">
+            <h2 data-translate="welcome_msg" class="text-3xl font-light text-gray-400">Welcome! Please sign in to access your educational hub.</h2>
+        </div>
+    </main>
+
+    <!-- OTP Verification Modal -->
+    <div id="otp-modal" class="fixed inset-0 z-[3000] hidden flex items-center justify-center bg-black/60 backdrop-blur-sm">
+        <div class="glass w-11/12 max-w-sm p-8 relative text-slate-900 dark:text-white text-center">
+            <h2 class="text-2xl font-bold mb-4 text-blue-500">Email Verification</h2>
+            <p class="text-xs mb-4 text-gray-400">We have sent a 6-digit verification code to your email. Please enter it below.</p>
+            <input type="text" id="otp-input" maxlength="6" placeholder="000000" oninput="checkOTPAutomatically()" class="w-full p-3 text-center bg-white dark:bg-slate-800 rounded-xl outline-none border border-gray-300 dark:border-white/25 text-xl font-bold tracking-widest text-slate-900 dark:text-white">
+            <p id="otp-error-msg" class="text-red-500 text-xs mt-2 hidden">Invalid code! Please check again.</p>
+            <button onclick="closeModal('otp-modal')" class="absolute top-4 right-4">✕</button>
+        </div>
+    </div>
+
+    <!-- Control Panel Modal -->
+    <div id="control-panel-modal" class="fixed inset-0 z-[2000] hidden flex items-center justify-center bg-black/60 backdrop-blur-sm text-white">
+        <div class="glass w-11/12 max-w-lg p-8 relative max-h-[90vh] overflow-y-auto">
+            <h2 class="text-2xl font-bold mb-6 text-amber-500">⚙️ Admin Control Panel</h2>
+            <div class="space-y-4">
+                <button onclick="openModal('main-admin-settings-modal'); loadMainAdminData();" class="w-full bg-blue-600 p-3 rounded-xl font-bold hover:bg-blue-700 transition">👤 Main Administrator Account Setting</button>
+                <button onclick="openModal('other-admins-modal'); loadLicenceKeyUI();" class="w-full bg-purple-600 p-3 rounded-xl font-bold hover:bg-purple-700 transition">🔑 Other Admins & Licence Key</button>
+                <button onclick="openModal('admins-details-modal'); viewAdminsList();" class="w-full bg-emerald-600 p-3 rounded-xl font-bold hover:bg-emerald-700 transition">📋 Admins Details</button>
+                <button onclick="openModal('other-users-modal'); viewUsersList();" class="w-full bg-indigo-600 p-3 rounded-xl font-bold hover:bg-indigo-700 transition">👥 Other Users Data</button>
+                <button onclick="openModal('site-settings-modal')" class="w-full bg-gray-700 p-3 rounded-xl font-bold hover:bg-gray-600 transition">🌐 Site Setting (Customizer)</button>
+            </div>
+            <button onclick="closeModal('control-panel-modal')" class="absolute top-4 right-4 text-xl">✕</button>
+        </div>
+    </div>
+
+    <!-- Main Admin Settings Modal -->
+    <div id="main-admin-settings-modal" class="fixed inset-0 z-[2100] hidden flex items-center justify-center bg-black/60 backdrop-blur-sm text-white">
+        <div class="glass w-11/12 max-w-md p-8 relative max-h-[85vh] overflow-y-auto text-slate-900 dark:text-white">
+            <h2 class="text-xl font-bold mb-6 text-blue-400">Main Administrator Account Setting</h2>
+            <div class="space-y-4">
+                <div><label class="block text-xs font-bold mb-1">User Name</label><input type="text" id="ma-user" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-sm text-slate-900 dark:text-white"></div>
+                <div>
+                    <label class="block text-xs font-bold mb-1">User Password</label>
+                    <div class="relative">
+                        <input type="password" id="ma-pass" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-sm text-slate-900 dark:text-white pr-10">
+                        <button type="button" onclick="togglePasswordVisibility('ma-pass')" class="absolute inset-y-0 right-0 pr-3 flex items-center text-sm">👁️</button>
+                    </div>
+                </div>
+                <div><label class="block text-xs font-bold mb-1">Full Name</label><input type="text" id="ma-full" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-sm text-slate-900 dark:text-white"></div>
+                <div><label class="block text-xs font-bold mb-1">Email Account</label><input type="email" id="ma-email" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-sm text-slate-900 dark:text-white"></div>
+                <div><label class="block text-xs font-bold mb-1">Age</label><input type="number" id="ma-age" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-sm text-slate-900 dark:text-white"></div>
+                <div><label class="block text-xs font-bold mb-1">Birthday</label><input type="date" id="ma-dob" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-sm text-slate-900 dark:text-white"></div>
+                <div><label class="block text-xs font-bold mb-1">Contact Number</label><input type="text" id="ma-contact" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-sm text-slate-900 dark:text-white"></div>
+                <button onclick="saveMainAdminDetails()" class="w-full bg-green-600 p-3 rounded-xl font-bold text-white hover:bg-green-700 transition">Save Profile Changes</button>
+            </div>
+            <button onclick="closeModal('main-admin-settings-modal')" class="absolute top-4 right-4 text-xl">✕</button>
+        </div>
+    </div>
+
+    <!-- Other Admins Modal -->
+    <div id="other-admins-modal" class="fixed inset-0 z-[2100] hidden flex items-center justify-center bg-black/60 backdrop-blur-sm text-white">
+        <div class="glass w-11/12 max-w-md p-8 relative">
+            <h2 class="text-xl font-bold mb-6 text-purple-400">Other Admins Licence Configuration</h2>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-bold mb-2">Admin Licence Key</label>
+                    <input type="text" id="admin-licence-key-input" class="w-full p-3 bg-white dark:bg-slate-800 border rounded-xl text-slate-900 dark:text-white font-mono text-center text-lg">
+                </div>
+                <button onclick="saveLicenceKey()" class="w-full bg-green-600 p-3 rounded-xl font-bold text-white hover:bg-green-700 transition">Update Licence Key</button>
+            </div>
+            <button onclick="closeModal('other-admins-modal')" class="absolute top-4 right-4 text-xl">✕</button>
+        </div>
+    </div>
+
+    <!-- Admins Details Modal (Updated Search Bar & IP functionality) -->
+    <div id="admins-details-modal" class="fixed inset-0 z-[2100] hidden flex items-center justify-center bg-black/60 backdrop-blur-sm text-white">
+        <div class="glass w-11/12 max-w-xl p-8 relative max-h-[85vh] flex flex-col">
+            <h2 class="text-xl font-bold mb-4 text-emerald-400">📋 Sub-Admins Registration Records</h2>
+            <div class="mb-4">
+                <input type="text" id="admin-search-bar" placeholder="Type admin name and press Enter..." class="w-full p-3 bg-white dark:bg-slate-800 border rounded-xl text-slate-900 dark:text-white text-sm outline-none" onkeypress="handleAdminSearchKeyPress(event)">
+            </div>
+            <div id="admins-list-container" class="flex-1 overflow-y-auto space-y-4 pr-1"></div>
+            <button onclick="closeModal('admins-details-modal')" class="absolute top-4 right-4 text-xl">✕</button>
+        </div>
+    </div>
+
+    <!-- Other Users Modal (Updated Search Bar & IP functionality) -->
+    <div id="other-users-modal" class="fixed inset-0 z-[2100] hidden flex items-center justify-center bg-black/60 backdrop-blur-sm text-white">
+        <div class="glass w-11/12 max-w-2xl p-8 relative max-h-[85vh] flex flex-col">
+            <h2 class="text-xl font-bold mb-4 text-indigo-400">👥 Registered Students Database</h2>
+            <div class="mb-4">
+                <input type="text" id="student-search-bar" placeholder="Type user name and press Enter..." class="w-full p-3 bg-white dark:bg-slate-800 border rounded-xl text-slate-900 dark:text-white text-sm outline-none" onkeypress="handleStudentSearchKeyPress(event)">
+            </div>
+            <div id="users-list-container" class="flex-1 overflow-y-auto space-y-4 pr-1"></div>
+            <button onclick="closeModal('other-users-modal')" class="absolute top-4 right-4 text-xl">✕</button>
+        </div>
+    </div>
+
+    <!-- Site Settings Modal (Global Styles Customizer) -->
+    <div id="site-settings-modal" class="fixed inset-0 z-[2100] hidden flex items-center justify-center bg-black/60 backdrop-blur-sm text-white">
+        <div class="glass w-11/12 max-w-md p-8 relative max-h-[85vh] overflow-y-auto text-slate-900 dark:text-white">
+            <h2 class="text-xl font-bold mb-4 text-yellow-500">🌐 Global Site Settings</h2>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs mb-1">Global Background Theme Color</label>
+                    <input type="color" id="site-global-bg" onchange="applyGlobalSiteSettings()" class="w-full h-10 rounded cursor-pointer">
+                </div>
+                <div>
+                    <label class="block text-xs mb-1">Global Main Text Color</label>
+                    <input type="color" id="site-global-text" onchange="applyGlobalSiteSettings()" class="w-full h-10 rounded cursor-pointer">
+                </div>
+                <div>
+                    <label class="block text-xs mb-1">Global Heading Style (Font Size)</label>
+                    <select id="site-global-heading-size" onchange="applyGlobalSiteSettings()" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-xs text-black dark:text-white">
+                        <option value="text-2xl">Small</option>
+                        <option value="text-4xl" selected>Default Large</option>
+                        <option value="text-5xl">Extra Large</option>
+                    </select>
+                </div>
+                <p class="text-[10px] text-gray-400 italic">Note: Changes made here reflect instantly across all student landing elements globally.</p>
+            </div>
+            <button onclick="closeModal('site-settings-modal')" class="absolute top-4 right-4 text-xl">✕</button>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="fixed inset-0 z-[2000] hidden flex items-center justify-center bg-black/50 backdrop-blur-sm text-slate-900 dark:text-white">
+        <div class="glass w-11/12 max-w-md p-8 relative text-slate-900 dark:text-white">
+            <h2 id="settings-window-name" data-translate="settings" class="text-2xl font-bold mb-6">Settings</h2>
+            
+            <div id="user-customization-options" class="hidden space-y-4 mb-6 border-b pb-4">
+                <h3 class="font-bold text-sm text-blue-500">Page Customize (පිටුව හැඩගැන්වීම)</h3>
+                <div>
+                    <label class="block text-xs mb-1">Background Color</label>
+                    <input type="color" id="user-bg-color" onchange="customizeUserPage()" class="w-full h-10 rounded cursor-pointer">
+                </div>
+                <div>
+                    <label class="block text-xs mb-1">User Name Display Text</label>
+                    <input type="text" id="user-custom-name" oninput="customizeUserPage()" placeholder="Custom Nickname" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs mb-1">Font Color</label>
+                        <input type="color" id="user-font-color" onchange="customizeUserPage()" class="w-full h-10 rounded cursor-pointer">
+                    </div>
+                    <div>
+                        <label class="block text-xs mb-1">Font Format</label>
+                        <select id="user-font-format" onchange="customizeUserPage()" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-xs text-black dark:text-white">
+                            <option value="normal">Normal</option>
+                            <option value="bold">Bold</option>
+                            <option value="italic">Italic</option>
+                            <option value="bold-italic">Bold & Italic</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-6">
+                <div>
+                    <label data-translate="theme" class="block text-sm font-bold mb-3">Theme / පසුබිම</label>
+                    <select id="theme-dropdown" onchange="setTheme(this.value)" class="w-full p-3 bg-white dark:bg-slate-700 rounded-lg border outline-none text-slate-900 dark:text-white">
+                        <option value="light">Light</option>
+                        <option value="dark">Dark</option>
+                        <option value="system">System Default</option>
+                    </select>
+                </div>
+                <div>
+                    <label data-translate="language" class="block text-sm font-bold mb-3">Language / භාෂාව</label>
+                    <select id="lang-dropdown" onchange="changeLanguage(this.value)" class="w-full p-3 bg-white dark:bg-slate-700 rounded-lg border outline-none text-slate-900 dark:text-white">
+                        <option value="si">සිංහල</option>
+                        <option value="ta">தமிழ்</option>
+                        <option value="en">English</option>
+                    </select>
+                </div>
+            </div>
+            <button onclick="closeModal('settings-modal')" class="absolute top-4 right-4 text-xl">✕</button>
+        </div>
+    </div>
+
+    <!-- Sign In Modal -->
+    <div id="signin-modal" class="fixed inset-0 z-[2000] hidden flex items-center justify-center bg-black/50 backdrop-blur-sm">
+        <div class="glass w-11/12 max-w-sm p-8 relative text-slate-900 dark:text-white">
+            <h2 data-translate="signin" class="text-2xl font-bold mb-6">Sign In</h2>
+            <div class="space-y-4">
+                <input type="text" id="login-user" placeholder="User Name" class="w-full p-3 bg-white dark:bg-slate-800 rounded-xl outline-none border border-gray-300 dark:border-white/25 focus:border-blue-500 transition text-slate-900 dark:text-white">
+                <div class="relative">
+                    <input type="password" id="login-pass" placeholder="Password" onkeypress="handleLoginKeyPress(event)" class="w-full p-3 bg-white dark:bg-slate-800 rounded-xl outline-none border border-gray-300 dark:border-white/25 focus:border-blue-500 transition text-slate-900 dark:text-white pr-10">
+                    <button type="button" onclick="togglePasswordVisibility('login-pass')" class="absolute inset-y-0 right-0 pr-3 flex items-center text-sm">👁️</button>
+                </div>
+                <button onclick="handleLogin()" data-translate="login_btn" class="w-full bg-blue-600 text-white p-3 rounded-xl font-bold shadow-lg hover:bg-blue-700 transition">Login</button>
+            </div>
+            <p class="mt-6 text-center text-sm">Don't have an account? <button onclick="openRegister()" data-translate="register_btn" class="text-blue-500 font-bold underline">Register</button></p>
+            <div class="mt-2 text-center text-xs">
+                <button onclick="closeModal('signin-modal'); openAdminRegister();" class="text-amber-500 font-bold underline">Create Admin Account</button>
+            </div>
+            <button onclick="closeModal('signin-modal')" class="absolute top-4 right-4">✕</button>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="register-modal" class="fixed inset-0 z-[2000] hidden flex items-center justify-center bg-black/50 backdrop-blur-sm">
+        <div class="glass w-11/12 max-w-2xl p-8 relative max-h-[90vh] overflow-y-auto text-slate-900 dark:text-white">
+            <h2 data-translate="create_account" class="text-2xl font-bold mb-6">Create Account</h2>
+            <form id="reg-form" onsubmit="handleRegistration(event)" class="space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <input type="text" id="reg-username-input" placeholder="User Name" required class="p-3 bg-white dark:bg-slate-800 border rounded-xl outline-none text-slate-900 dark:text-white">
+                    <input type="text" id="reg-name" placeholder="Full Name" required class="p-3 bg-white dark:bg-slate-800 border rounded-xl outline-none text-slate-900 dark:text-white">
+                    <input type="number" id="reg-age" placeholder="Age" required class="p-3 bg-white dark:bg-slate-800 border rounded-xl outline-none text-slate-900 dark:text-white">
+                    <input type="date" id="reg-dob" required class="p-3 bg-white dark:bg-slate-800 border rounded-xl outline-none text-slate-900 dark:text-white">
+                    <input type="text" id="reg-school" placeholder="School" required class="p-3 bg-white dark:bg-slate-800 border rounded-xl outline-none text-slate-900 dark:text-white">
+                    <input type="email" id="reg-email" placeholder="Email" required class="p-3 bg-white dark:bg-slate-800 border rounded-xl outline-none text-slate-900 dark:text-white">
+                    <div class="relative">
+                        <input type="password" id="reg-pass" placeholder="Password" required class="w-full p-3 bg-white dark:bg-slate-800 border rounded-xl outline-none text-slate-900 dark:text-white pr-10">
+                        <button type="button" onclick="togglePasswordVisibility('reg-pass')" class="absolute inset-y-0 right-0 pr-3 flex items-center text-sm">👁️</button>
+                    </div>
+                </div>
+                
+                <div class="mt-6 p-4 bg-gray-200 dark:bg-slate-800 rounded-2xl border text-xs">
+                    <h3 data-translate="select_subjects" class="font-bold text-blue-500 mb-4 text-sm">Select Your Subjects (අනිවාරෙන් විෂයයන් 9ක් තෝරාගත යුතුය)</h3>
+                    
+                    <div class="mb-4">
+                        <p class="font-bold text-slate-700 dark:text-slate-300 mb-2">ප්‍රධාන හර විෂයයන් 6 (සියල්ල ස්වයංක්‍රීයව තේරේ):</p>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-2 bg-white/20 p-2 rounded-lg">
+                            <label class="flex items-center gap-1"><input type="checkbox" checked disabled class="core-sub-chk"> බුද්ධ ධර්මය</label>
+                            <label class="flex items-center gap-1"><input type="checkbox" checked disabled class="core-sub-chk"> සිංහල</label>
+                            <label class="flex items-center gap-1"><input type="checkbox" checked disabled class="core-sub-chk"> | ඉතිහාසය</label>
+                            <label class="flex items-center gap-1"><input type="checkbox" checked disabled class="core-sub-chk"> ගණිතය</label>
+                            <label class="flex items-center gap-1"><input type="checkbox" checked disabled class="core-sub-chk"> | ඉංග්‍රීසි</label>
+                            <label class="flex items-center gap-1"><input type="checkbox" checked disabled class="core-sub-chk"> විද්‍යාව</label>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-4">
+                        <div>
+                            <p class="font-bold text-slate-700 dark:text-slate-300 mb-1">කාණ්ඩ විෂය 1 (එකක් තෝරන්න):</p>
+                            <div class="grid grid-cols-1 gap-1 bg-white/10 p-2 rounded">
+                                <label class="flex items-center gap-2"><input type="radio" name="reg-cat1" value="පුරවැසි අධ්‍යාපනය" required> පුරවැසි අධ්‍යාපනය</label>
+                                <label class="flex items-center gap-2"><input type="radio" name="reg-cat1" value="භූගෝල විද්‍යාව"> භූගෝල විද්‍යාව</label>
+                                <label class="flex items-center gap-2"><input type="radio" name="reg-cat1" value="ව්‍යවසායකත්වය"> ව්‍යවසායකත්වය</label>
+                                <label class="flex items-center gap-2"><input type="radio" name="reg-cat1" value="දෙමළ"> දෙමළ</label>
+                                <label class="flex items-center gap-2"><input type="radio" name="reg-cat1" value="ව්‍යාපාර හා ගිණුම්කරණ අධ්‍යාපනය"> ව්‍යාපාර හා ගිණුම්කරණ අධ්‍යාපනය</label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <p class="font-bold text-slate-700 dark:text-slate-300 mb-1">කාණ්ඩ විෂය 2 (එකක් තෝරන්න):</p>
+                            <div class="grid grid-cols-1 gap-1 bg-white/10 p-2 rounded">
+                                <label class="flex items-center gap-2"><input type="radio" name="reg-cat2" value="නාට්‍ය හා රංගකලාව" required> නාට්‍ය හා රංගකලාව</label>
+                                <label class="flex items-center gap-2"><input type="radio" name="reg-cat2" value="සංගීතය"> සංගීතය</label>
+                                <label class="flex items-center gap-2"><input type="radio" name="reg-cat2" value="නැටුම්"> නැටුම්</label>
+                                <label class="flex items-center gap-2"><input type="radio" name="reg-cat2" value="චිත්‍ර"> චිත්‍ර</label>
+                                <label class="flex items-center gap-2"><input type="radio" name="reg-cat2" value="සිංහල සාහිත්‍ය රසාස්වාදය">සිංහල සාහිත්‍ය රසාස්වාදය</label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <p class="font-bold text-slate-700 dark:text-slate-300 mb-1">කාණ්ඩ විෂය 3 (එකක් තෝරන්න):</p>
+                            <div class="grid grid-cols-1 gap-1 bg-white/10 p-2 rounded">
+                                <label class="flex items-center gap-2"><input type="radio" name="reg-cat3" value="තොරතුරු හා සන්නිවේදන තාක්ෂණය" required> තොරතුරු හා සන්නිවේදන තාක්ෂණය</label>
+                                <label class="flex items-center gap-2"><input type="radio" name="reg-cat3" value="සෞඛ්‍ය හා ශාරීරික අධ්‍යාපනය"> සෞඛ්‍ය හා ශාරීරික අධ්‍යාපනය</label>
+                                <label class="flex items-center gap-2"><input type="radio" name="reg-cat3" value="කෘෂි හා ආහාර තාක්ෂණය"> කෘෂි හා ආහාර තාක්ෂණය</label>
+                                <label class="flex items-center gap-2"><input type="radio" name="reg-cat3" value="ගෘහ ආර්ථික විද්‍යාව"> ගෘහ ආර්ථික විද්‍යාව</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <button type="submit" data-translate="complete_reg" class="w-full bg-blue-600 text-white p-4 rounded-xl font-bold shadow-xl">Complete Registration</button>
+            </form>
+            <button onclick="closeModal('register-modal')" class="absolute top-4 right-4">✕</button>
+        </div>
+    </div>
+
+    <!-- Admin Account Registration Modal (Licence key bound) -->
+    <div id="admin-register-modal" class="fixed inset-0 z-[2000] hidden flex items-center justify-center bg-black/50 backdrop-blur-sm">
+        <div class="glass w-11/12 max-w-2xl p-8 relative max-h-[90vh] overflow-y-auto text-slate-900 dark:text-white">
+            <h2 class="text-2xl font-bold mb-4 text-amber-500">Create Sub-Admin Account</h2>
+            <form id="admin-reg-form" onsubmit="handleAdminRegistration(event)" class="space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <input type="text" id="areg-username" placeholder="User Name" required class="p-3 bg-white dark:bg-slate-800 border rounded-xl outline-none text-slate-900 dark:text-white">
+                    <input type="text" id="areg-name" placeholder="Full Name" required class="p-3 bg-white dark:bg-slate-800 border rounded-xl outline-none text-slate-900 dark:text-white">
+                    <input type="number" id="areg-age" placeholder="Age" required class="p-3 bg-white dark:bg-slate-800 border rounded-xl outline-none text-slate-900 dark:text-white">
+                    <input type="date" id="areg-dob" required class="p-3 bg-white dark:bg-slate-800 border rounded-xl outline-none text-slate-900 dark:text-white">
+                    <input type="email" id="areg-email" placeholder="Email" required class="p-3 bg-white dark:bg-slate-800 border rounded-xl outline-none text-slate-900 dark:text-white">
+                    <div class="relative">
+                        <input type="password" id="areg-pass" placeholder="Password" required class="w-full p-3 bg-white dark:bg-slate-800 border rounded-xl outline-none text-slate-900 dark:text-white pr-10">
+                        <button type="button" onclick="togglePasswordVisibility('areg-pass')" class="absolute inset-y-0 right-0 pr-3 flex items-center text-sm">👁️</button>
+                    </div>
+                </div>
+
+                <div class="p-4 bg-purple-900/20 border border-purple-500/30 rounded-xl">
+                    <label class="block text-xs font-bold text-purple-400 mb-2">REQUIRED: System Administrative Access Licence Key</label>
+                    <div class="relative">
+                        <input type="password" id="areg-key" placeholder="Enter Licence Key" required class="w-full p-3 bg-white dark:bg-slate-800 border rounded-xl outline-none text-slate-900 dark:text-white tracking-widest text-center font-bold">
+                        <button type="button" onclick="togglePasswordVisibility('areg-key')" class="absolute inset-y-0 right-0 pr-3 flex items-center text-sm">👁️</button>
+                    </div>
+                </div>
+
+                <div class="p-4 bg-gray-200 dark:bg-slate-800 rounded-2xl border text-xs">
+                    <p class="font-bold text-blue-500 mb-2">Select Assigned Subjects (ඇඩ්මින්වරුන්ට විෂයයන් තෝරාගැනීම අනිවාර්ය නොවේ):</p>
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-2">
+                        <label class="flex items-center gap-1"><input type="checkbox" name="areg-subs" value="බුද්ධ ධර්මය"> බුද්ධ ධර්මය</label>
+                        <label class="flex items-center gap-1"><input type="checkbox" name="areg-subs" value="සිංහල"> සිංහල</label>
+                        <label class="flex items-center gap-1"><input type="checkbox" name="areg-subs" value="ඉතිහාසය"> ඉතිහාසය</label>
+                        <label class="flex items-center gap-1"><input type="checkbox" name="areg-subs" value="ගණිතය"> ගණිතය</label>
+                        <label class="flex items-center gap-1"><input type="checkbox" name="areg-subs" value="ඉංග්‍රීසි"> ඉංග්‍රීසි</label>
+                        <label class="flex items-center gap-1"><input type="checkbox" name="areg-subs" value="විද්‍යාව"> විද්‍යාව</label>
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-amber-600 text-white p-4 rounded-xl font-bold shadow-xl hover:bg-amber-700 transition">Authorise & Create Admin Account</button>
+            </form>
+            <button onclick="closeModal('admin-register-modal')" class="absolute top-4 right-4">✕</button>
+        </div>
+    </div>
+
+    <!-- Admin Added Polls Modal -->
+    <div id="admin-added-polls-modal" class="fixed inset-0 z-[2000] hidden flex items-center justify-center bg-black/70 backdrop-blur-sm text-white">
+        <div class="glass w-11/12 max-w-3xl p-8 relative h-[85vh] flex flex-col">
+            <h2 class="text-2xl font-bold mb-4 text-purple-400">📊 Admin - All Added Polls</h2>
+            <div id="added-polls-list" class="flex-1 overflow-y-auto space-y-4 pr-2"></div>
+            <button onclick="closeModal('admin-added-polls-modal')" class="absolute top-4 right-4 text-xl">✕</button>
+        </div>
+    </div>
+
+    <!-- Admin Publish Modal -->
+    <div id="admin-publish-modal" class="fixed inset-0 z-[2000] hidden flex items-center justify-center bg-black/50 backdrop-blur-sm text-white">
+        <div class="glass w-11/12 max-w-2xl p-8 relative">
+            <h2 data-translate="publish_title" class="text-2xl font-bold mb-6 text-green-400">Select Subject to Publish</h2>
+            <div id="admin-subject-buttons" class="grid grid-cols-2 md:grid-cols-3 gap-3 text-white"></div>
+            <button onclick="closeModal('admin-publish-modal')" class="absolute top-4 right-4">✕</button>
+        </div>
+    </div>
+
+    <!-- Upload Path Modal -->
+    <div id="admin-upload-path-modal" class="fixed inset-0 z-[2100] hidden flex items-center justify-center bg-black/60 backdrop-blur-md text-white">
+        <div class="glass w-11/12 max-w-md p-8 relative">
+            <h2 id="upload-path-title" class="text-xl font-bold mb-6 text-yellow-400">Choose Upload Category</h2>
+            <div class="grid grid-cols-2 gap-4">
+                <button onclick="openPastPaperUploadForm()" class="p-4 bg-slate-800 rounded-xl border border-white/10 hover:border-blue-500">Past Paper (Form)</button>
+                <button onclick="openMCQCreator()" class="p-4 bg-indigo-900 rounded-xl border border-indigo-500/30 text-indigo-300 font-bold">✍️ Setup MCQ Poll</button>
+                <button onclick="triggerDirectUpload('project')" class="p-4 bg-slate-800 rounded-xl border border-white/10 hover:border-blue-500">Completed Project</button>
+                <button onclick="triggerDirectUpload('history')" class="p-4 bg-slate-800 rounded-xl border border-white/10 hover:border-blue-500">History File</button>
+            </div>
+            <button onclick="closeModal('admin-upload-path-modal')" class="absolute top-4 right-4">✕</button>
+        </div>
+    </div>
+
+    <!-- Past Paper Form Modal -->
+    <div id="admin-pastpaper-form-modal" class="fixed inset-0 z-[2200] hidden flex items-center justify-center bg-black/70 backdrop-blur-sm text-white">
+        <div class="glass w-11/12 max-w-md p-8 relative">
+            <h2 class="text-xl font-bold mb-4 text-blue-400">Upload Past Paper Details</h2>
+            <div class="space-y-4 text-slate-900 dark:text-white">
+                <input type="text" id="pp-title" placeholder="Document Title (e.g., Science Part I)" class="w-full p-3 bg-slate-800 rounded-xl border border-white/10 text-white outline-none">
+                <input type="number" id="pp-year" placeholder="Year (e.g., 2024)" class="w-full p-3 bg-slate-800 rounded-xl border border-white/10 text-white outline-none">
+                <input type="file" id="pp-file" accept="application/pdf" class="w-full text-sm text-gray-400">
+                <button onclick="saveDetailedPastPaper()" class="w-full bg-blue-600 p-3 rounded-xl font-bold text-white shadow-lg">Upload Data</button>
+            </div>
+            <button onclick="closeModal('admin-pastpaper-form-modal')" class="absolute top-4 right-4">✕</button>
+        </div>
+    </div>
+
+    <!-- MCQ Setup Modal -->
+    <div id="admin-mcq-setup-modal" class="fixed inset-0 z-[2200] hidden flex items-center justify-center bg-black/80 backdrop-blur-md text-white p-4">
+        <div class="glass w-full max-w-2xl h-[90vh] p-8 relative flex flex-col">
+            <h2 class="text-xl font-bold mb-2 text-indigo-400">Create MCQ Poll From Questionnaire & Answers</h2>
+            <div class="space-y-4 flex-1 overflow-y-auto pr-2 text-slate-900 dark:text-white">
+                <div>
+                    <label class="block text-xs font-bold text-yellow-400 mb-1">Step 1: Upload MCQ Question Paper (PDF)</label>
+                    <input type="file" id="mcq-q-pdf" accept="application/pdf" class="w-full text-white text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-green-400 mb-1">Step 2: Upload Answer Sheet PDF (Contains Question numbers & Correct Answer options)</label>
+                    <input type="file" id="mcq-a-pdf" accept="application/pdf" class="w-full text-white text-xs">
+                </div>
+                <hr class="border-white/10">
+                <div class="p-3 bg-white/5 rounded-xl space-y-2 text-white">
+                    <p class="text-xs font-bold text-indigo-300">Poll Builder Panel (Input questions corresponding to the sheets):</p>
+                    <textarea id="setup-q-text" class="w-full p-2 bg-slate-800 rounded text-xs text-white" placeholder="Question Text..."></textarea>
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <input type="text" id="setup-opt-1" placeholder="Option 1" class="p-2 bg-slate-800 rounded text-white">
+                        <input type="text" id="setup-opt-2" placeholder="Option 2" class="p-2 bg-slate-800 rounded text-white">
+                        <input type="text" id="setup-opt-3" placeholder="Option 3" class="p-2 bg-slate-800 rounded text-white">
+                        <input type="text" id="setup-opt-4" placeholder="Option 4" class="p-2 bg-slate-800 rounded text-white">
+                    </div>
+                    <input type="number" id="setup-correct-idx" placeholder="Correct Answer Number (1-4)" min="1" max="4" class="w-full p-2 bg-slate-800 rounded text-white text-xs font-bold">
+                    <button onclick="addQuestionToPoll()" class="w-full bg-indigo-600 py-2 rounded text-xs font-bold">Add Question to Quiz Stack</button>
+                </div>
+            </div>
+            <div class="mt-4 flex justify-between items-center border-t pt-4">
+                <span class="text-xs text-white">Total Stacked: <span id="total-added-count" class="bg-indigo-600 px-2 py-1 rounded">0</span></span>
+                <button onclick="saveAndPublishCustomPoll()" class="bg-green-600 px-6 py-2 rounded-xl text-xs font-bold text-white">📥 Parse & Publish Generated Poll</button>
+            </div>
+            <button onclick="closeModal('admin-mcq-setup-modal')" class="absolute top-4 right-4">✕</button>
+        </div>
+    </div>
+
+    <!-- Subject Action Modal -->
+    <div id="subject-action-modal" class="fixed inset-0 z-[2000] hidden flex items-center justify-center bg-black/50 backdrop-blur-sm text-white">
+        <div class="glass w-11/12 max-w-md p-8 relative text-white">
+            <h2 id="action-title" class="text-2xl font-bold mb-6 text-blue-400">Subject Hub</h2>
+            <div class="grid grid-cols-2 gap-4">
+                <button onclick="openExplorerModal('pastpaper')" class="p-4 bg-slate-800 rounded-2xl hover:border-blue-500 border border-white/10">Past Paper</button>
+                <button onclick="userViewMCQPoll()" class="p-4 bg-indigo-950 rounded-2xl hover:border-indigo-400 border border-indigo-500/30 text-indigo-300 font-bold">✍️ MCQ Poll</button>
+                <button onclick="openExplorerModal('project')" class="p-4 bg-slate-800 rounded-2xl hover:border-blue-500 border border-white/10">Completed Project</button>
+                <button onclick="openExplorerModal('history')" class="p-4 bg-slate-800 rounded-2xl hover:border-blue-500 border border-white/10">History</button>
+            </div>
+            <button onclick="closeModal('subject-action-modal')" class="absolute top-4 right-4 text-xl">✕</button>
+        </div>
+    </div>
+
+    <!-- Data Explorer Modal -->
+    <div id="data-explorer-modal" class="fixed inset-0 z-[2300] hidden flex items-center justify-center bg-black/70 backdrop-blur-sm text-white">
+        <div class="glass w-11/12 max-w-2xl p-8 relative h-[80vh] flex flex-col">
+            <h2 id="explorer-title" class="text-2xl font-bold mb-2">Explore Records</h2>
+            <div class="mb-4">
+                <input type="text" id="explorer-search-input" placeholder="Type title and hit Enter to search..." class="w-full p-3 bg-slate-800 rounded-xl border border-white/20 text-white outline-none focus:border-blue-500" onkeypress="handleExplorerSearch(event)">
+            </div>
+            <div id="explorer-list-container" class="flex-1 overflow-y-auto space-y-3 pr-2"></div>
+            <button onclick="closeModal('data-explorer-modal')" class="absolute top-4 right-4 text-xl">✕</button>
+        </div>
+    </div>
+
+    <!-- Media Viewer Modal -->
+    <div id="media-viewer-modal" class="fixed inset-0 z-[2600] hidden flex items-center justify-center bg-black/95 text-white p-4">
+        <div class="glass w-full max-w-4xl h-[90vh] p-6 relative flex flex-col">
+            <h2 id="media-viewer-title" class="text-xl font-bold mb-4">Media File Viewer</h2>
+            <div id="media-content-area" class="flex-1 bg-white/5 rounded-xl overflow-hidden mb-4 flex items-center justify-center"></div>
+            <button onclick="closeModal('media-viewer-modal')" class="bg-red-600 px-6 py-2 rounded-xl font-bold ml-auto">Close</button>
+        </div>
+    </div>
+
+    <!-- MCQ Player Modal -->
+    <div id="mcq-player-modal" class="fixed inset-0 z-[2500] hidden flex items-center justify-center bg-black/95 text-white">
+        <div class="glass w-11/12 max-w-2xl p-8 relative max-h-[90vh] overflow-y-auto flex flex-col">
+            <h2 id="quiz-title" class="text-xl font-bold mb-2 text-indigo-400">MCQ Poll Live Session</h2>
+            <p id="quiz-subtitle" class="text-xs text-gray-400 mb-4"></p>
+            <div id="quiz-content" class="space-y-6 flex-1 overflow-y-auto pr-2"></div>
+            <div class="mt-6 border-t pt-4 flex justify-between items-center">
+                <button onclick="closeModal('mcq-player-modal')" class="text-gray-400 underline text-sm">Cancel</button>
+                <div class="flex gap-2">
+                    <button onclick="viewCompletedProjectsHistory()" class="bg-amber-600 px-4 py-2 rounded-xl font-bold text-xs text-white">Completed Project Log</button>
+                    <button onclick="evaluateCustomQuiz()" class="bg-green-600 px-8 py-2 rounded-xl font-bold text-xs text-white">OK (Submit Answers)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Account Settings Modal (Updated Option to Edit Subjects) -->
+    <div id="account-settings-modal" class="fixed inset-0 z-[2000] hidden flex items-center justify-center bg-black/50 backdrop-blur-sm">
+        <div class="glass w-11/12 max-w-md p-8 relative text-white">
+            <h2 class="text-xl font-bold mb-6 text-white">Account Settings</h2>
+            <div id="edit-profile-fields" class="space-y-4 max-h-[60vh] overflow-y-auto pr-1 text-slate-900"></div>
+            <button onclick="saveProfileChanges()" class="w-full mt-6 bg-green-600 text-white p-3 rounded-xl font-bold">Save All Changes</button>
+            <button onclick="closeModal('account-settings-modal')" class="absolute top-4 right-4">✕</button>
+        </div>
+    </div>
+
+    <!-- Sub-Admin Profile Settings Modal -->
+    <div id="subadmin-profile-modal" class="fixed inset-0 z-[2000] hidden flex items-center justify-center bg-black/50 backdrop-blur-sm text-slate-900 dark:text-white">
+        <div class="glass w-11/12 max-w-md p-8 relative max-h-[85vh] overflow-y-auto text-slate-900 dark:text-white">
+            <h2 class="text-xl font-bold mb-6 text-indigo-400">👤 Sub-Admin Profile Settings</h2>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold mb-1 text-gray-700 dark:text-gray-300">User Name</label>
+                    <input type="text" id="sa-username" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-sm text-slate-900 dark:text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1 text-gray-700 dark:text-gray-300">Full Name</label>
+                    <input type="text" id="sa-fullname" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-sm text-slate-900 dark:text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1 text-gray-700 dark:text-gray-300">Age</label>
+                    <input type="number" id="sa-age" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-sm text-slate-900 dark:text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1 text-gray-700 dark:text-gray-300">Birthday</label>
+                    <input type="date" id="sa-dob" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-sm text-slate-900 dark:text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1 text-gray-700 dark:text-gray-300">Email Address</label>
+                    <input type="email" id="sa-email" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-sm text-slate-900 dark:text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1 text-gray-700 dark:text-gray-300">Account Password</label>
+                    <div class="relative">
+                        <input type="password" id="sa-pass" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-sm text-slate-900 dark:text-white pr-10">
+                        <button type="button" onclick="togglePasswordVisibility('sa-pass')" class="absolute inset-y-0 right-0 pr-3 flex items-center text-sm text-slate-900 dark:text-white">👁️</button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1 text-gray-700 dark:text-gray-300">Assigned Subjects (විෂයන් වෙනස් කිරීම)</label>
+                    <div id="sa-subjects-container" class="p-2 bg-slate-200 dark:bg-slate-800 rounded text-xs grid grid-cols-2 gap-1 text-slate-900 dark:text-white max-h-[150px] overflow-y-auto"></div>
+                </div>
+                <button onclick="saveSubAdminProfileChanges()" class="w-full bg-green-600 p-3 rounded-xl font-bold text-white hover:bg-green-700 transition">Save Profile Changes</button>
+            </div>
+            <button onclick="closeModal('subadmin-profile-modal')" class="absolute top-4 right-4 text-xl">✕</button>
+        </div>
+    </div>
+
+    <!-- News Upload Modal -->
+    <div id="news-upload-modal" class="fixed inset-0 z-[2000] hidden flex items-center justify-center bg-black/50 backdrop-blur-sm text-white">
+        <div class="glass w-11/12 max-w-md p-8 relative">
+            <h2 class="text-xl font-bold mb-4">Post Announcement / News Item</h2>
+            <div class="space-y-4 text-slate-900">
+                <textarea id="news-text" placeholder="Announcement text description..." class="w-full p-3 bg-slate-800 text-white rounded-xl h-24 outline-none text-sm"></textarea>
+                <div>
+                    <label class="block text-white text-xs mb-1">Font Size Adjustment</label>
+                    <select id="news-font-size" class="w-full p-2 bg-slate-800 text-white rounded text-xs">
+                        <option value="text-sm">Small</option>
+                        <option value="text-base" selected>Regular</option>
+                        <option value="text-xl">Large Heading</option>
+                        <option value="text-3xl">Extra Large Banner</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-white text-xs mb-1">Upload Optional Image/Video Attachment</label>
+                    <input type="file" id="news-media-file" accept="image/*,video/*" class="w-full text-white text-xs">
+                </div>
+                <button onclick="postNews()" class="w-full bg-blue-600 text-white p-3 rounded-xl font-bold">Upload & Transmit News</button>
+            </div>
+            <button onclick="closeModal('news-upload-modal')" class="absolute top-4 right-4">✕</button>
+        </div>
+    </div>
+
+    <!-- Firebase System Module Scripts -->
+    <script type="module">
+        import { initializeApp } from "firebase/app";
+        import { getDatabase, ref, set, onValue, update } from "firebase/database";
+
+        const firebaseConfig = {
+          apiKey: "AIzaSyDvPOt2ZhvWEy-t_Ne3Brd_KR9Y2DyiNYQ",
+          authDomain: "education-aab55.firebaseapp.com",
+          projectId: "education-aab55",
+          storageBucket: "education-aab55.firebasestorage.app",
+          messagingSenderId: "814069731223",
+          appId: "1:814069731223:web:b7c4c70de1fd19f6ed3ed2",
+          measurementId: "G-0RQ9TZPMW9",
+          databaseURL: "https://education-aab55-default-rtdb.firebaseio.com"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        window.users = [];
+        window.news = [];
+        window.uploadedFiles = {};
+        window.customPolls = {}; 
+        window.completedPollsLog = [];
+        window.userIPAddress = "0.0.0.0";
+        
+        window.systemLicenceKey = 'shehanmadusanka';
+        window.mainAdminAccount = {
+            username: 'admin',
+            password: '11',
+            fullName: 'System Administrator',
+            email: '',
+            age: '',
+            dob: '',
+            contact: ''
+        };
+
+        window.currentUser = null;
+        window.selectedSubject = null;
+        window.currentExplorerType = null;
+        window.tempQuestionsList = []; 
+        window.userSelectedAnswers = {}; 
+        window.currentNewsIndex = 0;
+        window.newsRotationInterval = null;
+
+        window.generatedOTP = null;
+        window.tempUserData = null;
+        window.registrationType = null;
+
+        // Fetch IP Address
+        fetch('https://api.ipify.org?format=json')
+            .then(res => res.json())
+            .then(data => { window.userIPAddress = data.ip; })
+            .catch(() => { window.userIPAddress = "Unavailable"; });
+
+        // Firebase Dynamic Listeners
+        onValue(ref(db, 'users'), (snapshot) => {
+            window.users = snapshot.val() || [];
+        });
+
+        onValue(ref(db, 'news'), (snapshot) => {
+            window.news = snapshot.val() || [];
+            window.startNewsCarousel();
+        });
+
+        onValue(ref(db, 'uploadedFiles'), (snapshot) => {
+            window.uploadedFiles = snapshot.val() || {};
+        });
+
+        onValue(ref(db, 'customPolls'), (snapshot) => {
+            window.customPolls = snapshot.val() || {};
+        });
+
+        onValue(ref(db, 'completedPollsLog'), (snapshot) => {
+            window.completedPollsLog = snapshot.val() || [];
+        });
+
+        onValue(ref(db, 'systemLicenceKey'), (snapshot) => {
+            if (snapshot.exists()) window.systemLicenceKey = snapshot.val();
+        });
+
+        onValue(ref(db, 'mainAdminAccount'), (snapshot) => {
+            if (snapshot.exists()) window.mainAdminAccount = snapshot.val();
+        });
+
+        const dictionary = {
+            si: { title: "Ordinary Level Exam Pre Training Hub", signin: "ලොග් වන්න", logout: "නික්ම යන්න", main_menu: "ප්‍රධාන මෙනුව", home: "මුල් පිටුව", publish_file: "📤 Publish File", account_settings: "👤 ගිණුම් සැකසුම්", settings: "සැකසුම්", news_placeholder: "පුවත් සහ නිවේදන මෙහි දර්ශනය වේ", welcome_msg: "සාදරයෙන් පිළිගනිමු! ඇතුළු වීමට කරුණාකර ලොග් වන්න.", publish_title: "විෂය තෝරන්න" },
+            ta: { title: "Ordinary Level Exam Pre Training Hub", signin: "உள்நுழைக", logout: "வெளியேறுக", main_menu: "முதன்மை மெனு", home: "முகப்பு", publish_file: "📤 Publish File", account_settings: "👤 கணக்கு அமைப்புகள்", settings: "அமைப்புகள்", news_placeholder: "செய்த்திகள் இங்கே காண்பிக்கப்படும்", welcome_msg: "வரவேற்கிறோம்! தயவுசெய்து உள்நுழையவும்.", publish_title: "பாடத்தைத் தேர்ந்தெடுக்கவும்" },
+            en: { title: "Ordinary Level Exam Pre Training Hub", signin: "Sign In", logout: "Logout", main_menu: "Main Menu", home: "Home", publish_file: "Publish File", account_settings: "Account Settings", settings: "Settings", news_placeholder: "News and announcements show up here", welcome_msg: "Welcome! Please sign in to access your educational hub.", publish_title: "Select Subject" }
+        };
+
+        window.addEventListener('load', () => {
+            setTimeout(() => { document.getElementById('splash').style.display = 'none'; }, 1500);
+            window.applySystemTheme(); 
+            window.applyGlobalSiteSettingsOnLoad();
+        });
+
+        window.openModal = function(id) { document.getElementById(id).classList.remove('hidden'); }
+        window.closeModal = function(id) { document.getElementById(id).classList.add('hidden'); }
+        window.toggleSidebar = function(e) { e.stopPropagation(); document.getElementById('sidebar-left').classList.toggle('-translate-x-full'); }
+
+        window.togglePasswordVisibility = function(fieldId) {
+            const field = document.getElementById(fieldId);
+            field.type = (field.type === "password") ? "text" : "password";
+        }
+
+        document.addEventListener('click', (e) => {
+            const left = document.getElementById('sidebar-left');
+            if (left && !left.classList.contains('-translate-x-full') && !left.contains(e.target)) {
+                left.classList.add('-translate-x-full');
+            }
+        });
+
+        window.setTheme = function(t) {
+            localStorage.setItem('ol_hub_theme', t);
+            if (t === 'system') window.applySystemTheme();
+            else if(t === 'dark') document.documentElement.classList.add('dark');
+            else document.documentElement.classList.remove('dark');
+        }
+
+        window.applySystemTheme = function() {
+            const activeTheme = localStorage.getItem('ol_hub_theme') || 'system';
+            if (activeTheme === 'system') {
+                if (window.matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('dark');
+                else document.documentElement.classList.remove('dark');
+            }
+        }
+
+        window.changeLanguage = function(lang) {
+            const translations = dictionary[lang];
+            if (!translations) return;
+            document.getElementById('signin-btn').innerText = translations.signin;
+            document.getElementById('logout-btn').innerText = translations.logout;
+            document.getElementById('sidebar-title').innerText = translations.main_menu;
+            const welcomeText = document.querySelector('[data-translate="welcome_msg"]');
+            if (welcomeText) welcomeText.innerText = translations.welcome_msg;
+        }
+
+        window.handleLoginKeyPress = function(e) { if(e.key === 'Enter') window.handleLogin(); }
+
+        window.handleLogin = function() {
+            const user = document.getElementById('login-user').value.trim();
+            const pass = document.getElementById('login-pass').value.trim();
+
+            if(user === window.mainAdminAccount.username && pass === window.mainAdminAccount.password) {
+                window.currentUser = { 
+                    username: user, isAdmin: true, isMainAdmin: true, fullName: window.mainAdminAccount.fullName || "System Administrator",
+                    age: window.mainAdminAccount.age, dob: window.mainAdminAccount.dob, school: "OL Pre Training Center Hub",
+                    email: window.mainAdminAccount.email, password: window.mainAdminAccount.password,
+                    subjects: ["බුද්ධ ධර්මය", "සිංහල", "ඉතිහාසය", "ගණිතය", "ඉංග්‍රීසි", "විද්‍යාව", "පුරවැසි අධ්‍යාපනය", "භූගෝල විද්‍යාව", "ව්‍යවසායකත්වය", "දෙමළ", "ව්‍යාපාර හා ගිණුම්කරණ අධ්‍යාපනය", "නාට්‍ය හා රංගකලාව", "සංගීතය", "නැටුම්", "චිත්‍ර", "සිංහල සාහිත්‍ය රසාස්වාදය", "තොරතුරු හා සන්නිවේදන තාක්ෂණය", "සෞඛ්‍ය හා ශාරීරික අධ්‍යාපනය", "කෘෂි හා ආහාර තාක්ෂණය", "ගෘහ ආර්ථික විද්‍යාව"] 
+                };
+                window.completeLogin();
+                return;
+            }
+            const matched = window.users.find(u => u.username === user && u.password === pass);
+            if(matched) { 
+                window.currentUser = matched; 
+                window.completeLogin(); 
+            } else { 
+                alert("Invalid Credentials!"); 
+            }
+        }
+
+        window.completeLogin = function() {
+            closeModal('signin-modal');
+            document.getElementById('welcome-msg').classList.add('hidden');
+            document.getElementById('signin-btn').classList.add('hidden');
+            document.getElementById('logout-btn').classList.remove('hidden');
+            
+            const nameEl = document.getElementById('display-username');
+            
+            // Name format modification rule logic
+            if(window.currentUser.isMainAdmin) {
+                nameEl.innerText = window.currentUser.username;
+            } else if(window.currentUser.isAdmin && window.currentUser.isSubAdmin) {
+                nameEl.innerText = `${window.currentUser.username} (sub admin)`;
+            } else {
+                nameEl.innerText = `${window.currentUser.username} (user)`;
+            }
+            
+            nameEl.classList.remove('hidden');
+            document.getElementById('sidebar-right-icon').classList.remove('hidden');
+            document.getElementById('user-customization-options').classList.remove('hidden');
+
+            if(window.currentUser.isAdmin) {
+                if (window.currentUser.isSubAdmin) {
+                    document.getElementById('sidebar-title').innerText = `${window.currentUser.username} (sub admin)`;
+                    document.getElementById('subadmin-profile-btn').classList.remove('hidden'); // Show Sub-Admin Profile Settings Button
+                } else {
+                    document.getElementById('sidebar-title').innerText = "Admin Dashboard";
+                    document.getElementById('subadmin-profile-btn').classList.add('hidden');
+                }
+                document.getElementById('admin-publish-btn').classList.remove('hidden');
+                document.getElementById('admin-view-polls-btn').classList.remove('hidden');
+                document.getElementById('admin-news-controls').classList.remove('hidden');
+                if(window.currentUser.isMainAdmin) document.getElementById('admin-control-panel-btn').classList.remove('hidden');
+                window.renderAdminPublishGrid();
+            } else {
+                document.getElementById('sidebar-title').innerText = "Student Menu";
+                document.getElementById('user-account-btn').classList.remove('hidden');
+                document.getElementById('subadmin-profile-btn').classList.add('hidden');
+            }
+            window.renderSubjectBoxes();
+            if(localStorage.getItem(`custom_style_${window.currentUser.username}`)) window.loadUserCustomStyle();
+        }
+
+        window.logout = function() { window.location.reload(); }
+        window.openRegister = function() { closeModal('signin-modal'); openModal('register-modal'); }
+        window.openAdminRegister = function() { closeModal('signin-modal'); openModal('admin-register-modal'); }
+
+        function generateVerificationOTP() { return Math.floor(100000 + Math.random() * 900000).toString(); }
+
+        // Core Email Validation Checker Logic
+        function checkIfEmailExists(email) {
+            if(window.mainAdminAccount.email === email) return true;
+            return window.users.some(u => u.email === email);
+        }
+
+        window.handleRegistration = function(event) {
+            event.preventDefault();
+            const email = document.getElementById('reg-email').value.trim();
+
+            if (checkIfEmailExists(email)) {
+                alert("This email account already exists!");
+                return;
+            }
+
+            const cat1Val = document.querySelector('input[name="reg-cat1"]:checked')?.value;
+            const cat2Val = document.querySelector('input[name="reg-cat2"]:checked')?.value;
+            const cat3Val = document.querySelector('input[name="reg-cat3"]:checked')?.value;
+
+            if(!cat1Val || !cat2Val || !cat3Val) {
+                alert("කරුණාකර සෑම කාණ්ඩයකින්ම එක බැගින් විෂයන් තෝරා මුළු විෂයන් 9 සම්පූර්ණ කරන්න!");
+                return;
+            }
+
+            const chosenUsername = document.getElementById('reg-username-input').value.trim();
+            const fullName = document.getElementById('reg-name').value.trim();
+            const age = document.getElementById('reg-age').value;
+            const dob = document.getElementById('reg-dob').value;
+            const school = document.getElementById('reg-school').value.trim();
+            const password = document.getElementById('reg-pass').value.trim();
+            const subjects = ["බුද්ධ ධර්මය", "සිංහල", "ඉතිහාසය", "ගණිතය", "ඉංග්‍රීසි", "විද්‍යාව", cat1Val, cat2Val, cat3Val];
+
+            window.generatedOTP = generateVerificationOTP();
+            window.registrationType = 'student';
+            window.tempUserData = {
+                username: chosenUsername, fullName: fullName, age: age, dob: dob, school: school, email: email, password: password, subjects: subjects, isAdmin: false, ip: window.userIPAddress
+            };
+
+            const emailParams = {
+                to_name: fullName,
+                to_email: email,
+                message: `ඔබගේ ගිණුම තහවුරු කිරීමේ කේතය (Verification Code): ${window.generatedOTP}`
+            };
+
+            emailjs.send("service_wn9gfdd", "template_ir0724z", emailParams)
+                .then(() => {
+                    alert("A verification code has been transmitted to your email!");
+                    closeModal('register-modal');
+                    openModal('otp-modal');
+                }, () => { alert("Failed to send verification code."); });
+        }
+
+        window.handleAdminRegistration = function(event) {
+            event.preventDefault();
+            const email = document.getElementById('areg-email').value.trim();
+
+            if (checkIfEmailExists(email)) {
+                alert("This email account already exists!");
+                return;
+            }
+
+            const inputKey = document.getElementById('areg-key').value.trim();
+            if(inputKey !== window.systemLicenceKey) {
+                alert("Invalid Administrative Licence Key!");
+                return;
+            }
+
+            let checkedSubs = [];
+            document.querySelectorAll('input[name="areg-subs"]:checked').forEach(c => { checkedSubs.push(c.value); });
+
+            // If no items selected, auto load all core 6 and group subjects
+            if(checkedSubs.length === 0) {
+                checkedSubs = ["බුද්ධ ධර්මය", "සිංහල", "ඉතිහාසය", "ගණිතය", "ඉංග්‍රීසි", "විද්‍යාව", "පුරවැසි අධ්‍යාපනය", "භූගෝල විද්‍යාව", "ව්‍යවසායකත්වය", "දෙමළ", "ව්‍යාපාර හා ගිණුම්කරණ අධ්‍යාපනය", "නාට්‍ය හා රංගකලාව", "සංගීතය", "නැටුම්", "චිත්‍ර", "සිංහල සාහිත්‍ය රසාස්වාදය", "තොරතුරු හා සන්නිවේදන තාක්ෂණය", "සෞඛ්‍ය හා ශාරීරික අධ්‍යාපනය", "කෘෂි හා ආහාර තාක්ෂණය", "ගෘහ ආර්ථික විද්‍යාව"];
+            }
+
+            const chosenUsername = document.getElementById('areg-username').value.trim();
+            const fullName = document.getElementById('areg-name').value.trim();
+            const age = document.getElementById('areg-age').value;
+            const dob = document.getElementById('areg-dob').value;
+            const password = document.getElementById('areg-pass').value.trim();
+
+            window.generatedOTP = generateVerificationOTP();
+            window.registrationType = 'admin';
+            window.tempUserData = {
+                username: chosenUsername, fullName: fullName, age: age, dob: dob, email: email, password: password, subjects: checkedSubs, isAdmin: true, isSubAdmin: true, ip: window.userIPAddress
+            };
+
+            const emailParams = {
+                to_name: fullName,
+                to_email: email,
+                message: `ඔබගේ පරිපාලක ගිණුම තහවුරු කිරීමේ කේතය (Verification Code): ${window.generatedOTP}`
+            };
+
+            emailjs.send("service_wn9gfdd", "template_ir0724z", emailParams)
+                .then(() => {
+                    alert("Administrative security access code transmitted to your email.");
+                    closeModal('admin-register-modal');
+                    openModal('otp-modal');
+                }, () => { alert("Failed to send verification code."); });
+        }
+
+        window.checkOTPAutomatically = function() {
+            const currentInputValue = document.getElementById('otp-input').value.trim();
+            const errorMsg = document.getElementById('otp-error-msg');
+
+            if(currentInputValue.length === 6) {
+                if(currentInputValue === window.generatedOTP) {
+                    errorMsg.classList.add('hidden');
+                    window.users.push(window.tempUserData);
+                    set(ref(db, 'users'), window.users).then(() => {
+                        alert("Account verified and created successfully!");
+                        closeModal('otp-modal');
+                        openModal('signin-modal');
+                    });
+                } else { errorMsg.classList.remove('hidden'); }
+            } else { errorMsg.classList.add('hidden'); }
+        }
+
+        window.loadMainAdminData = function() {
+            document.getElementById('ma-user').value = window.mainAdminAccount.username;
+            document.getElementById('ma-pass').value = window.mainAdminAccount.password;
+            document.getElementById('ma-full').value = window.mainAdminAccount.fullName || "";
+            document.getElementById('ma-email').value = window.mainAdminAccount.email || "";
+            document.getElementById('ma-age').value = window.mainAdminAccount.age || "";
+            document.getElementById('ma-dob').value = window.mainAdminAccount.dob || "";
+            document.getElementById('ma-contact').value = window.mainAdminAccount.contact || "";
+        }
+
+        window.saveMainAdminDetails = function() {
+            window.mainAdminAccount.username = document.getElementById('ma-user').value.trim();
+            window.mainAdminAccount.password = document.getElementById('ma-pass').value.trim();
+            window.mainAdminAccount.fullName = document.getElementById('ma-full').value.trim();
+            window.mainAdminAccount.email = document.getElementById('ma-email').value.trim();
+            window.mainAdminAccount.age = document.getElementById('ma-age').value;
+            window.mainAdminAccount.dob = document.getElementById('ma-dob').value;
+            window.mainAdminAccount.contact = document.getElementById('ma-contact').value.trim();
+
+            set(ref(db, 'mainAdminAccount'), window.mainAdminAccount).then(() => {
+                alert("Main Profile re-aligned successfully!");
+                closeModal('main-admin-settings-modal');
+            });
+        }
+
+        window.loadLicenceKeyUI = function() { document.getElementById('admin-licence-key-input').value = window.systemLicenceKey; }
+        window.saveLicenceKey = function() {
+            const newKey = document.getElementById('admin-licence-key-input').value.trim();
+            window.systemLicenceKey = newKey;
+            set(ref(db, 'systemLicenceKey'), window.systemLicenceKey).then(() => {
+                alert("Licence Token updated.");
+                closeModal('other-admins-modal');
+            });
+        }
+
+        // Sub Admin Search Keypress Triggers
+        window.handleAdminSearchKeyPress = function(e) {
+            if(e.key === 'Enter') window.viewAdminsList();
+        }
+
+        window.viewAdminsList = function() {
+            const searchVal = document.getElementById('admin-search-bar').value.trim().toLowerCase();
+            const container = document.getElementById('admins-list-container');
+            container.innerHTML = '';
+
+            const subAdmins = window.users.filter(u => u.isAdmin && u.isSubAdmin);
+            let matchCount = 0;
+
+            subAdmins.forEach(adm => {
+                if(searchVal && !adm.username.toLowerCase().includes(searchVal)) return;
+                matchCount++;
+
+                const d = document.createElement('div');
+                d.className = "p-4 glass bg-slate-800 rounded-xl text-xs space-y-1 text-white border border-white/10";
+                d.innerHTML = `
+                    <p><b class="text-emerald-400">Username:</b> ${adm.username}</p>
+                    <p><b>Full Name:</b> ${adm.fullName}</p>
+                    <p><b>Age:</b> ${adm.age} | <b>DOB:</b> ${adm.dob}</p>
+                    <p><b>Email:</b> ${adm.email}</p>
+                    <p><b>IP Address:</b> ${adm.ip || "N/A"}</p>
+                    <p><b>Authorized Subjects:</b> ${adm.subjects ? adm.subjects.join(', ') : 'None assigned'}</p>
+                `;
+                container.appendChild(d);
+            });
+
+            if(matchCount === 0) container.innerHTML = `<p class="text-gray-400 italic text-center py-4">No sub-admins found.</p>`;
+        }
+
+        // Student Search Keypress Triggers
+        window.handleStudentSearchKeyPress = function(e) {
+            if(e.key === 'Enter') window.viewUsersList();
+        }
+
+        window.viewUsersList = function() {
+            const searchVal = document.getElementById('student-search-bar').value.trim().toLowerCase();
+            const container = document.getElementById('users-list-container');
+            container.innerHTML = '';
+
+            const regularStudents = window.users.filter(u => !u.isAdmin);
+            let matchCount = 0;
+
+            regularStudents.forEach(st => {
+                if(searchVal && !st.username.toLowerCase().includes(searchVal)) return;
+                matchCount++;
+
+                const d = document.createElement('div');
+                d.className = "p-4 glass bg-slate-900/40 rounded-xl text-xs space-y-1 text-slate-900 dark:text-white border border-white/5";
+                d.innerHTML = `
+                    <p><b class="text-indigo-400">Student Username:</b> ${st.username}</p>
+                    <p><b>Full Name:</b> ${st.fullName}</p>
+                    <p><b>Age:</b> ${st.age} | <b>DOB:</b> ${st.dob}</p>
+                    <p><b>School:</b> ${st.school}</p>
+                    <p><b>Email Contact:</b> ${st.email}</p>
+                    <p><b>IP Address:</b> ${st.ip || "N/A"}</p>
+                    <p><b>Curriculum Course Enrolments:</b> ${st.subjects ? st.subjects.join(', ') : 'None'}</p>
+                `;
+                container.appendChild(d);
+            });
+
+            if(matchCount === 0) container.innerHTML = `<p class="text-gray-400 italic text-center py-4">No matching student data tracked.</p>`;
+        }
+
+        window.applyGlobalSiteSettings = function() {
+            const gBg = document.getElementById('site-global-bg').value;
+            const gText = document.getElementById('site-global-text').value;
+            const gHeadSize = document.getElementById('site-global-heading-size').value;
+
+            const siteSettingsObj = { gBg, gText, gHeadSize };
+            set(ref(db, 'site_global_settings'), siteSettingsObj).then(() => { window.applyGlobalSiteSettingsOnLoad(); });
+        }
+
+        window.applyGlobalSiteSettingsOnLoad = function() {
+            onValue(ref(db, 'site_global_settings'), (snapshot) => {
+                const config = snapshot.val();
+                if(!config) return;
+                if(config.gBg) document.getElementById('custom-body').style.setProperty('background-color', config.gBg, 'important');
+                if(config.gText) document.getElementById('custom-body').style.setProperty('color', config.gText, 'important');
+                if(config.gHeadSize) {
+                    const head = document.getElementById('main-hub-title');
+                    if(head) head.className = `font-bold italic ${config.gHeadSize}`;
+                }
+            }, { onlyOnce: true });
+        }
+
+        window.renderSubjectBoxes = function() {
+            const grid = document.getElementById('subjects-grid');
+            grid.innerHTML = ''; 
+            grid.classList.remove('hidden');
+            
+            const subList = window.currentUser.isAdmin ? 
+                ["බුද්ධ ධර්මය", "සිංහල", "ඉතිහාසය", "ගණිතය", "ඉංග්‍රීසි", "විද්‍යාව", "පුරවැසි අධ්‍යාපනය", "භූගෝල විද්‍යාව", "ව්‍යවසායකත්වය", "දෙමළ", "ව්‍යාපාර හා ගිණුම්කරණ අධ්‍යාපනය", "නාට්‍ය හා රංගකලාව", "සංගීතය", "නැටුම්", "චිත්‍ර", "සිංහල සාහිත්‍ය රසාස්වාදය", "තොරතුරු හා සන්නිවේදන තාක්ෂණය", "සෞඛ්‍ය හා ශාරීරික අධ්‍යාපනය", "කෘෂි හා ආහාර තාක්ෂණය", "ගෘහ ආර්ථික විද්‍යාව"] 
+                : window.currentUser.subjects;
+
+            subList.forEach(sub => {
+                if(!sub) return;
+                const box = document.createElement('div');
+                box.className = "glass p-8 text-center cursor-pointer hover:border-blue-500 hover:scale-105 transition-all group text-slate-900 dark:text-white";
+                box.onclick = () => { window.selectedSubject = sub; window.openSubjectActionHub(); };
+                box.innerHTML = `<div class="text-4xl mb-4">📘</div><h3 class="font-bold text-lg group-hover:text-blue-400">${sub}</h3>`;
+                grid.appendChild(box);
+            });
+        }
+
+        window.openSubjectActionHub = function() {
+            document.getElementById('action-title').innerText = `${window.selectedSubject} - Hub`;
+            openModal('subject-action-modal');
+        }
+
+        window.renderAdminPublishGrid = function() {
+            const container = document.getElementById('admin-subject-buttons');
+            container.innerHTML = '';
+            
+            // Modified logic: Admins and Sub-Admins will see all 20 subjects to publish files
+            const activeSubs = ["බුද්ධ ධර්මය", "සිංහල", "ඉතිහාසය", "ගණිතය", "ඉංග්‍රීසි", "විද්‍යාව", "පුරවැසි අධ්‍යාපනය", "භූගෝල විද්‍යාව", "ව්‍යවසායකත්වය", "දෙමළ", "ව්‍යාපාර හා ගිණුම්කරණ අධ්‍යාපනය", "නාට්‍ය හා රංගකලාව", "සංගීතය", "නැටුම්", "චිත්‍ර", "සිංහල සාහිත්‍ය රසාස්වාදය", "තොරතුරු හා සන්නිවේදන තාක්ෂණය", "සෞඛ්‍ය හා ශාරීරික අධ්‍යාපනය", "කෘෂි හා ආහාර තාක්ෂණය", "ගෘහ ආර්ථික විද්‍යාව"];
+            
+            activeSubs.forEach(sub => {
+                const b = document.createElement('button');
+                b.className = "p-3 bg-slate-800 rounded-lg text-xs text-white hover:bg-green-600 transition";
+                b.innerText = sub;
+                b.onclick = () => { window.selectedSubject = sub; closeModal('admin-publish-modal'); openModal('admin-upload-path-modal'); };
+                container.appendChild(b);
+            });
+        }
+
+        window.openAddedPollsModal = function() {
+            const container = document.getElementById('added-polls-list');
+            container.innerHTML = '';
+            let totalPollsFound = 0;
+
+            for (let sub in window.customPolls) {
+                const subPolls = window.customPolls[sub];
+                if (subPolls && subPolls.length > 0) {
+                    totalPollsFound++;
+                    const block = document.createElement('div');
+                    block.className = "p-4 bg-slate-800 rounded-xl border border-purple-500/20 mb-2 text-white";
+                    block.innerHTML = `<h3 class="font-bold text-md text-purple-300 mb-2 border-b pb-1">Subject: ${sub}</h3>`;
+                    
+                    subPolls.forEach((poll, idx) => {
+                        const item = document.createElement('div');
+                        item.className = "p-3 bg-white/5 rounded-lg text-xs mb-2 flex justify-between items-start";
+                        item.innerHTML = `
+                            <div>
+                                <p class="font-bold text-yellow-400">Q${idx+1}: ${poll.question}</p>
+                                <p class="text-green-400 font-bold mt-1">Correct Ans Index: ${poll.correctIndex}</p>
+                            </div>
+                            <button onclick="deletePollQuestion('${encodeURIComponent(sub)}', ${idx})" class="bg-red-600 text-white font-bold px-2 py-1 rounded ml-4">Remove</button>
+                        `;
+                        block.appendChild(item);
+                    });
+                    container.appendChild(block);
+                }
+            }
+            if(totalPollsFound === 0) container.innerHTML = `<p class="text-gray-400 italic text-center py-10">No polls built.</p>`;
+            openModal('admin-added-polls-modal');
+        }
+
+        window.deletePollQuestion = function(encodedSubject, index) {
+            const subject = decodeURIComponent(encodedSubject);
+            const targetPoll = window.customPolls[subject][index];
+
+            if(window.currentUser.isSubAdmin && targetPoll.uploadedBy !== window.currentUser.username) {
+                alert("Permission Denied!");
+                return;
+            }
+
+            if(confirm("Are you sure?")) {
+                window.customPolls[subject].splice(index, 1);
+                set(ref(db, 'customPolls'), window.customPolls).then(() => { window.openAddedPollsModal(); });
+            }
+        }
+
+        window.openPastPaperUploadForm = function() { closeModal('admin-upload-path-modal'); openModal('admin-pastpaper-form-modal'); }
+        window.openMCQCreator = function() { closeModal('admin-upload-path-modal'); window.tempQuestionsList = []; window.updateAdminMCQFormUI(); openModal('admin-mcq-setup-modal'); }
+
+        window.saveDetailedPastPaper = function() {
+            const title = document.getElementById('pp-title').value.trim();
+            const year = document.getElementById('pp-year').value.trim();
+            const fileInput = document.getElementById('pp-file');
+
+            if(!title || !year || !fileInput.files[0]) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                if(!window.uploadedFiles[window.selectedSubject]) window.uploadedFiles[window.selectedSubject] = {};
+                if(!window.uploadedFiles[window.selectedSubject]['pastpaper']) window.uploadedFiles[window.selectedSubject]['pastpaper'] = [];
+
+                window.uploadedFiles[window.selectedSubject]['pastpaper'].push({
+                    title: `${title} (${year})`, year: year, name: fileInput.files[0].name, data: e.target.result, mime: 'application/pdf', uploadedBy: window.currentUser.username
+                });
+
+                set(ref(db, 'uploadedFiles'), window.uploadedFiles).then(() => {
+                    alert("Uploaded successfully!");
+                    closeModal('admin-pastpaper-form-modal');
+                });
+            };
+            reader.readAsDataURL(fileInput.files[0]);
+        }
+
+        window.triggerDirectUpload = function(type) {
+            const input = document.createElement('input'); input.type = 'file'; input.accept = 'application/pdf';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                if(file) {
+                    const reader = new FileReader();
+                    reader.onload = (evt) => {
+                        if(!window.uploadedFiles[window.selectedSubject]) window.uploadedFiles[window.selectedSubject] = {};
+                        if(!window.uploadedFiles[window.selectedSubject][type]) window.uploadedFiles[window.selectedSubject][type] = [];
+                        window.uploadedFiles[window.selectedSubject][type].push({ 
+                            title: file.name, name: file.name, data: evt.target.result, mime: 'application/pdf', uploadedBy: window.currentUser.username 
+                        });
+                        set(ref(db, 'uploadedFiles'), window.uploadedFiles).then(() => { alert("Uploaded."); closeModal('admin-upload-path-modal'); });
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+            input.click();
+        }
+
+        window.addQuestionToPoll = function() {
+            const q = document.getElementById('setup-q-text').value.trim();
+            const o1 = document.getElementById('setup-opt-1').value.trim();
+            const o2 = document.getElementById('setup-opt-2').value.trim();
+            const o3 = document.getElementById('setup-opt-3').value.trim();
+            const o4 = document.getElementById('setup-opt-4').value.trim();
+            const correct = parseInt(document.getElementById('setup-correct-idx').value);
+
+            if(!q || !o1 || !o2 || !o3 || !o4 || isNaN(correct)) return;
+
+            window.tempQuestionsList.push({ question: q, options: [o1, o2, o3, o4], correctIndex: correct, uploadedBy: window.currentUser.username });
+            document.getElementById('setup-q-text').value = '';
+            window.updateAdminMCQFormUI();
+        }
+
+        window.updateAdminMCQFormUI = function() { document.getElementById('total-added-count').innerText = window.tempQuestionsList.length; }
+        window.saveAndPublishCustomPoll = function() {
+            if(!window.customPolls[window.selectedSubject]) window.customPolls[window.selectedSubject] = [];
+            window.customPolls[window.selectedSubject] = window.customPolls[window.selectedSubject].concat(window.tempQuestionsList);
+            set(ref(db, 'customPolls'), window.customPolls).then(() => {
+                alert("Published.");
+                closeModal('admin-mcq-setup-modal');
+            });
+        }
+
+        window.openExplorerModal = function(type) {
+            closeModal('subject-action-modal');
+            window.currentExplorerType = type;
+            window.renderExplorerItems("");
+            openModal('data-explorer-modal');
+        }
+
+        window.handleExplorerSearch = function(e) { if(e.key === 'Enter') window.renderExplorerItems(e.target.value.trim().toLowerCase()); }
+
+        window.renderExplorerItems = function(filterKeyword) {
+            const container = document.getElementById('explorer-list-container');
+            container.innerHTML = '';
+            const subjectData = window.uploadedFiles[window.selectedSubject];
+            
+            if(!subjectData || !subjectData[window.currentExplorerType]) {
+                container.innerHTML = `<p class="text-center py-6">No records.</p>`;
+                return;
+            }
+
+            subjectData[window.currentExplorerType].forEach((item, index) => {
+                if(filterKeyword && !item.title.toLowerCase().includes(filterKeyword)) return;
+                const row = document.createElement('div');
+                row.className = "p-4 bg-white/5 border border-white/10 rounded-xl flex justify-between items-center text-sm text-white";
+                row.innerHTML = `
+                    <div><p class="font-bold text-yellow-400">${item.title}</p></div>
+                    <div class="flex gap-2">
+                        <button onclick="viewMediaContent('${encodeURIComponent(window.selectedSubject)}', '${window.currentExplorerType}', ${index})" class="bg-blue-600 px-3 py-1 rounded text-xs">View</button>
+                        ${window.currentUser.isAdmin ? `<button onclick="deleteExplorerItem('${encodeURIComponent(window.selectedSubject)}', '${window.currentExplorerType}', ${index})" class="bg-red-600 px-3 py-1 rounded text-xs">Delete</button>` : ''}
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        window.deleteExplorerItem = function(encodedSubject, type, index) {
+            const subject = decodeURIComponent(encodedSubject);
+            if(confirm("Delete?")) {
+                window.uploadedFiles[subject][type].splice(index, 1);
+                set(ref(db, 'uploadedFiles'), window.uploadedFiles).then(() => { window.renderExplorerItems(""); });
+            }
+        }
+
+        window.viewMediaContent = function(encodedSubject, type, index) {
+            const subject = decodeURIComponent(encodedSubject);
+            const record = window.uploadedFiles[subject][type][index];
+            document.getElementById('media-content-area').innerHTML = `<iframe src="${record.data}" class="w-full h-[70vh] bg-white"></iframe>`;
+            openModal('media-viewer-modal');
+        }
+
+        window.userViewMCQPoll = function() {
+            closeModal('subject-action-modal');
+            const targetPoll = window.customPolls[window.selectedSubject];
+            if(!targetPoll) return;
+
+            window.userSelectedAnswers = {};
+            const container = document.getElementById('quiz-content');
+            container.innerHTML = '';
+            openModal('mcq-player-modal');
+
+            targetPoll.forEach((qItem, index) => {
+                const qBlock = document.createElement('div');
+                qBlock.className = "p-5 bg-white/5 rounded-xl border border-white/10 space-y-3";
+                qBlock.innerHTML = `
+                    <p class="font-bold text-yellow-400">Question ${index + 1}: ${qItem.question}</p>
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <button class="opt-btn-${index} p-3 border border-white/10 rounded-lg text-left" onclick="selectPollOption(this, ${index}, 1)">${qItem.options[0]}</button>
+                        <button class="opt-btn-${index} p-3 border border-white/10 rounded-lg text-left" onclick="selectPollOption(this, ${index}, 2)">${qItem.options[1]}</button>
+                        <button class="opt-btn-${index} p-3 border border-white/10 rounded-lg text-left" onclick="selectPollOption(this, ${index}, 3)">${qItem.options[2]}</button>
+                        <button class="opt-btn-${index} p-3 border border-white/10 rounded-lg text-left" onclick="selectPollOption(this, ${index}, 4)">${qItem.options[3]}</button>
+                    </div>
+                `;
+                container.appendChild(qBlock);
+            });
+        }
+
+        window.selectPollOption = function(btn, questionIdx, optionNum) {
+            document.querySelectorAll(`.opt-btn-${questionIdx}`).forEach(b => b.classList.remove('bg-indigo-600'));
+            btn.classList.add('bg-indigo-600');
+            window.userSelectedAnswers[questionIdx] = optionNum;
+        }
+
+        window.evaluateCustomQuiz = function() {
+            alert("Quiz Evaluated.");
+            closeModal('mcq-player-modal');
+        }
+
+        window.viewCompletedProjectsHistory = function() { alert("Logs Tracked."); }
+
+        // Updated Account Settings Component to enable editing registration info & subjects
+        window.openAccountSettings = function() {
+            const allSubjects = ["බුද්ධ ධර්මය", "සිංහල", "ඉතිහාසය", "ගණිතය", "ඉංග්‍රීසි", "විද්‍යාව", "පුරවැසි අධ්‍යාපනය", "භූගෝල විද්‍යාව", "ව්‍යවසායකත්වය", "දෙමළ", "ව්‍යාපාර හා ගිණුම්කරණ අධ්‍යාපනය", "නාට්‍ය හා රංගකලාව", "සංගීතය", "නැටුම්", "චිත්‍ර", "සිංහල සාහිත්‍ය රසාස්වාදය", "තොරතුරු හා සන්නිවේදන තාක්ෂණය", "සෞඛ්‍ය හා ශාරීරික අධ්‍යාපනය", "කෘෂි හා ආහාර තාක්ෂණය", "ගෘහ ආර්ථික විද්‍යාව"];
+            const currentSubs = window.currentUser.subjects || [];
+            
+            let subjectsCheckboxesHtml = `<div class="p-2 bg-slate-800 rounded text-xs grid grid-cols-2 gap-1 text-white">`;
+            allSubjects.forEach(s => {
+                const checked = currentSubs.includes(s) ? 'checked' : '';
+                subjectsCheckboxesHtml += `<label class="flex items-center gap-1"><input type="checkbox" name="edit-user-subs" value="${s}" ${checked}> ${s}</label>`;
+            });
+            subjectsCheckboxesHtml += `</div>`;
+
+            const container = document.getElementById('edit-profile-fields');
+            container.innerHTML = `
+                <div class="bg-white p-4 rounded-xl space-y-3">
+                    <div><label class='text-xs font-bold text-gray-700'>User Name (පරිශීලක නාමය)</label><input id='e-username' value='${window.currentUser.username}' class='w-full p-2 border rounded outline-none'></div>
+                    <div><label class='text-xs font-bold text-gray-700'>Full Name</label><input id='e-fullname' value='${window.currentUser.fullName || ""}' class='w-full p-2 border rounded outline-none'></div>
+                    <div><label class='text-xs font-bold text-gray-700'>Age</label><input type='number' id='e-age' value='${window.currentUser.age || ""}' class='w-full p-2 border rounded outline-none'></div>
+                    <div><label class='text-xs font-bold text-gray-700'>Date of Birth</label><input type='date' id='e-dob' value='${window.currentUser.dob || ""}' class='w-full p-2 border rounded outline-none'></div>
+                    ${!window.currentUser.isAdmin ? `<div><label class='text-xs font-bold text-gray-700'>School</label><input id='e-school' value='${window.currentUser.school || ""}' class='w-full p-2 border rounded outline-none'></div>` : ''}
+                    <div><label class='text-xs font-bold text-gray-700'>Email Address</label><input type='email' id='e-email' value='${window.currentUser.email || ""}' class='w-full p-2 border rounded outline-none'></div>
+                    <div>
+                        <label class='text-xs font-bold text-gray-700'>Account Password</label>
+                        <div class="relative">
+                            <input type='password' id='e-pass' value='${window.currentUser.password || ""}' class='w-full p-2 border rounded outline-none pr-10'>
+                            <button type="button" onclick="togglePasswordVisibility('e-pass')" class="absolute inset-y-0 right-0 pr-3 flex items-center text-sm">👁️</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class='text-xs font-bold text-gray-700 block mb-1'>Modify Enrolled Subjects (විෂයන් වෙනස් කිරීම)</label>
+                        ${subjectsCheckboxesHtml}
+                    </div>
+                </div>
+            `;
+            openModal('account-settings-modal');
+        }
+
+        window.saveProfileChanges = function() {
+            const newEmail = document.getElementById('e-email').value.trim();
+            const newUsername = document.getElementById('e-username').value.trim();
+
+            // Unique email checker update validation
+            const emailConflict = window.users.some(u => u.email === newEmail && u.email !== window.currentUser.email);
+            if (emailConflict || (window.mainAdminAccount.email === newEmail && window.currentUser.email !== window.mainAdminAccount.email)) {
+                alert("This email account already exists!");
+                return;
+            }
+
+            const updatedSubs = [];
+            document.querySelectorAll('input[name="edit-user-subs"]:checked').forEach(cb => {
+                updatedSubs.push(cb.value);
+            });
+
+            // If sub-admin/user updates and clears all subjects, fallback rule
+            if(updatedSubs.length === 0) {
+                updatedSubs.push("බුද්ධ ධර්මය", "සිංහල", "ඉතිහාසය", "ගණිතය", "ඉංග්‍රීසි", "විද්‍යාව", "පුරවැසි අධ්‍යාපනය", "භූගෝල විද්‍යාව", "ව්‍යවසායකත්වය", "දෙමළ", "ව්‍යාපාර හා ගිණුම්කරණ අධ්‍යාපනය", "නාට්‍ය හා රංගකලාව", "සංගීතය", "නැටුම්", "චිත්‍ර", "සිංහල සාහිත්‍ය රසාස්වාදය", "තොරතුරු හා සන්නිවේදන තාක්ෂණය", "සෞඛ්‍ය හා ශාරීරික අධ්‍යාපනය", "කෘෂි හා ආහාර තාක්ෂණය", "ගෘහ ආර්ථික විද්‍යාව");
+            }
+
+            const oldEmailRef = window.currentUser.email;
+
+            window.currentUser.username = newUsername;
+            window.currentUser.fullName = document.getElementById('e-fullname').value.trim();
+            window.currentUser.age = document.getElementById('e-age').value;
+            window.currentUser.dob = document.getElementById('e-dob').value;
+            if(document.getElementById('e-school')) window.currentUser.school = document.getElementById('e-school').value.trim();
+            window.currentUser.email = newEmail;
+            window.currentUser.password = document.getElementById('e-pass').value.trim();
+            window.currentUser.subjects = updatedSubs;
+
+            const idx = window.users.findIndex(u => u.email === oldEmailRef);
+            if(idx !== -1) {
+                window.users[idx] = window.currentUser;
+                set(ref(db, 'users'), window.users).then(() => {
+                    alert("Account parameters successfully updated!"); 
+                    location.reload();
+                });
+            } else if(window.currentUser.isMainAdmin) {
+                window.mainAdminAccount = Object.assign({}, window.mainAdminAccount, window.currentUser);
+                set(ref(db, 'mainAdminAccount'), window.mainAdminAccount).then(() => {
+                    alert("Main Admin configuration successfully updated!");
+                    location.reload();
+                });
+            }
+        }
+
+        // --- SUB-ADMIN PROFILE SETTINGS LOGIC ---
+        window.openSubAdminProfileSettings = function() {
+            if (!window.currentUser || !window.currentUser.isSubAdmin) return;
+
+            // Load values to fields
+            document.getElementById('sa-username').value = window.currentUser.username;
+            document.getElementById('sa-fullname').value = window.currentUser.fullName || "";
+            document.getElementById('sa-age').value = window.currentUser.age || "";
+            document.getElementById('sa-dob').value = window.currentUser.dob || "";
+            document.getElementById('sa-email').value = window.currentUser.email || "";
+            document.getElementById('sa-pass').value = window.currentUser.password || "";
+
+            // Load Subject checkboxes
+            const allSubjects = ["බුද්ධ ධර්මය", "සිංහල", "ඉතිහාසය", "ගණිතය", "ඉංග්‍රීසි", "විද්‍යාව", "පුරවැසි අධ්‍යාපනය", "භූගෝල විද්‍යාව", "ව්‍යවසායකත්වය", "දෙමළ", "ව්‍යාපාර හා ගිණුම්කරණ අධ්‍යාපනය", "නාට්‍ය හා රංගකලාව", "සංගීතය", "නැටුම්", "චිත්‍ර", "සිංහල සාහිත්‍ය රසාස්වාදය", "තොරතුරු හා සන්නිවේදන තාක්ෂණය", "සෞඛ්‍ය හා ශාරීරික අධ්‍යාපනය", "කෘෂි හා ආහාර තාක්ෂණය", "ගෘහ ආර්ථික විද්‍යාව"];
+            const currentSubs = window.currentUser.subjects || [];
+            
+            const subContainer = document.getElementById('sa-subjects-container');
+            subContainer.innerHTML = '';
+            
+            allSubjects.forEach(s => {
+                const checked = currentSubs.includes(s) ? 'checked' : '';
+                const label = document.createElement('label');
+                label.className = "flex items-center gap-1 cursor-pointer";
+                label.innerHTML = `<input type="checkbox" name="edit-sa-subs" value="${s}" ${checked}> ${s}`;
+                subContainer.appendChild(label);
+            });
+
+            openModal('subadmin-profile-modal');
+        }
+
+        window.saveSubAdminProfileChanges = function() {
+            const newEmail = document.getElementById('sa-email').value.trim();
+            const newUsername = document.getElementById('sa-username').value.trim();
+
+            // Validate unique email
+            const emailConflict = window.users.some(u => u.email === newEmail && u.email !== window.currentUser.email);
+            if (emailConflict || (window.mainAdminAccount.email === newEmail && window.currentUser.email !== window.mainAdminAccount.email)) {
+                alert("This email account already exists!");
+                return;
+            }
+
+            const updatedSubs = [];
+            document.querySelectorAll('input[name="edit-sa-subs"]:checked').forEach(cb => {
+                updatedSubs.push(cb.value);
+            });
+
+            if(updatedSubs.length === 0) {
+                updatedSubs.push("බුද්ධ ධර්මය", "සිංහල", "ඉතිහාසය", "ගණිතය", "ඉංග්‍රීසි", "විද්‍යාව", "පුරවැසි අධ්‍යාපනය", "භූගෝල විද්‍යාව", "ව්‍යවසායකත්වය", "දෙමළ", "ව්‍යාපාර හා ගිණුම්කරණ අධ්‍යාපනය", "නාට්‍ය හා රංගකලාව", "සංගීතය", "නැටුම්", "චිත්‍ර", "සිංහල සාහිත්‍ය රසාස්වාදය", "තොරතුරු හා සන්නිවේදන තාක්ෂණය", "සෞඛ්‍ය හා ශාරීරික අධ්‍යාපනය", "කෘෂි හා ආහාර තාක්ෂණය", "ගෘහ ආර්ථික විද්‍යාව");
+            }
+
+            const oldEmailRef = window.currentUser.email;
+
+            window.currentUser.username = newUsername;
+            window.currentUser.fullName = document.getElementById('sa-fullname').value.trim();
+            window.currentUser.age = document.getElementById('sa-age').value;
+            window.currentUser.dob = document.getElementById('sa-dob').value;
+            window.currentUser.email = newEmail;
+            window.currentUser.password = document.getElementById('sa-pass').value.trim();
+            window.currentUser.subjects = updatedSubs;
+
+            const idx = window.users.findIndex(u => u.email === oldEmailRef);
+            if(idx !== -1) {
+                window.users[idx] = window.currentUser;
+                set(ref(db, 'users'), window.users).then(() => {
+                    alert("Profile parameters successfully updated!"); 
+                    location.reload();
+                });
+            }
+        }
+        // ----------------------------------------
+
+        window.postNews = function() {
+            const text = document.getElementById('news-text').value.trim(); 
+            const size = document.getElementById('news-font-size').value;
+            window.news.push({ text: text, size: size, media: null, type: null });
+            set(ref(db, 'news'), window.news).then(() => { closeModal('news-upload-modal'); window.startNewsCarousel(); });
+        }
+
+        window.removeNewsItem = function(idx) {
+            window.news.splice(idx, 1);
+            set(ref(db, 'news'), window.news).then(() => { window.startNewsCarousel(); });
+        }
+
+        window.renderNews = function() {
+            const container = document.getElementById('announcement-container');
+            if(window.news.length === 0) return;
+            if(window.currentNewsIndex >= window.news.length) window.currentNewsIndex = 0;
+            const item = window.news[window.currentNewsIndex];
+            container.innerHTML = `<p class="${item.size}">${item.text}</p>`;
+        }
+
+        window.startNewsCarousel = function() {
+            if(window.newsRotationInterval) clearInterval(window.newsRotationInterval);
+            window.renderNews();
+            if(window.news.length > 1) {
+                window.newsRotationInterval = setInterval(() => { window.currentNewsIndex++; window.renderNews(); }, 4000); 
+            }
+        }
+
+        // Custom global CSS and styles are injected for customization features
+        window.customizeUserPage = function() {
+            const bgColor = document.getElementById('user-bg-color').value;
+            const customName = document.getElementById('user-custom-name').value.trim();
+            const fontColor = document.getElementById('user-font-color').value;
+            const fontFormat = document.getElementById('user-font-format').value;
+
+            const userStyle = { bgColor, customName, fontColor, fontFormat };
+            localStorage.setItem(`custom_style_${window.currentUser.username}`, JSON.stringify(userStyle));
+            window.loadUserCustomStyle();
+        }
+
+        window.loadUserCustomStyle = function() {
+            const styleStr = localStorage.getItem(`custom_style_${window.currentUser.username}`);
+            if(!styleStr) return;
+            const style = JSON.parse(styleStr);
+
+            if(style.bgColor) document.getElementById('custom-body').style.backgroundColor = style.bgColor;
+            if(style.fontColor) document.getElementById('custom-body').style.color = style.fontColor;
+            
+            if(style.customName) {
+                const nameEl = document.getElementById('display-username');
+                if(nameEl) nameEl.innerText = style.customName;
+            }
+
+            if(style.fontFormat) {
+                const body = document.getElementById('custom-body');
+                body.style.fontWeight = "normal";
+                body.style.fontStyle = "normal";
+                if(style.fontFormat.includes('bold')) body.style.fontWeight = "bold";
+                if(style.fontFormat.includes('italic')) body.style.fontStyle = "italic";
+            }
+        }
+
+        window.renderAdminDashboardInfo = function() {
+            console.log("Admin panel elements synchronized correctly.");
+        };
+    </script>
+</body>
+</html>
