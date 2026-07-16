@@ -15,6 +15,15 @@
     </script>
 
     <style>
+        /* Fluid Typography and Dynamic Scaling */
+        html {
+            font-size: 14px;
+        }
+        @media (min-width: 640px) { html { font-size: 15px; } }
+        @media (min-width: 768px) { html { font-size: 16px; } }
+        @media (min-width: 1024px) { html { font-size: 17px; } }
+        @media (min-width: 1280px) { html { font-size: 18px; } }
+
         .glass {
             background: rgba(255, 255, 255, 0.1);
             backdrop-filter: blur(15px);
@@ -46,7 +55,7 @@
       }
     </script>
 </head>
-<body class="bg-gray-100 text-gray-900 dark:bg-slate-950 dark:text-gray-100 font-sans" id="custom-body">
+<body class="bg-gray-100 text-gray-900 dark:bg-slate-950 dark:text-gray-100 font-sans text-base leading-relaxed antialiased w-full min-h-screen" id="custom-body">
 
     <!-- Splash Window Update -->
     <div id="splash" class="fixed inset-0 z-[9999] bg-white dark:bg-slate-900 flex items-center justify-center splash-active">
@@ -55,33 +64,33 @@
         </div>
     </div>
 
-    <header class="p-5 flex justify-between items-center bg-white/80 dark:bg-slate-900/80 backdrop-blur-md sticky top-0 z-50 shadow-sm">
+    <header class="p-4 md:p-5 flex justify-between items-center bg-white/80 dark:bg-slate-900/80 backdrop-blur-md sticky top-0 z-50 shadow-sm w-full">
         <div id="nav-left">
-            <button onclick="toggleSidebar(event)" class="text-3xl hover:text-blue-500 transition">☰</button>
+            <button onclick="toggleSidebar(event)" class="text-2xl md:text-3xl hover:text-blue-500 transition">☰</button>
         </div>
-        <div class="text-center flex-1">
-            <h1 id="main-hub-title" class="text-2xl md:text-4xl font-bold italic"><i><b>Ordinary Level Exam Pre Training Hub</b></i></h1>
+        <div class="text-center flex-1 px-2">
+            <h1 id="main-hub-title" class="text-xl sm:text-2xl md:text-4xl font-bold italic break-words"><i><b>Ordinary Level Exam Pre Training Hub</b></i></h1>
         </div>
-        <div id="nav-right" class="flex items-center gap-4">
-            <span id="display-username" class="hidden font-bold px-3 py-1 rounded-full text-slate-900 dark:text-white" style="color: inherit;"></span>
-            <button id="signin-btn" data-translate="signin" onclick="openModal('signin-modal')" class="bg-blue-600 text-white px-6 py-2 rounded-xl font-bold hover:bg-blue-700 transition shadow-lg">Sign In</button>
-            <button id="logout-btn" data-translate="logout" onclick="logout()" class="hidden bg-red-600 text-white px-4 py-2 rounded-xl font-bold">Logout</button>
+        <div id="nav-right" class="flex items-center gap-2 md:gap-4">
+            <span id="display-username" class="hidden font-bold px-2 py-1 text-xs md:text-sm rounded-full text-slate-900 dark:text-white" style="color: inherit;"></span>
+            <button id="signin-btn" data-translate="signin" onclick="openModal('signin-modal')" class="bg-blue-600 text-white px-4 py-2 text-xs md:text-sm md:px-6 rounded-xl font-bold hover:bg-blue-700 transition shadow-lg whitespace-nowrap">Sign In</button>
+            <button id="logout-btn" data-translate="logout" onclick="logout()" class="hidden bg-red-600 text-white px-3 py-2 text-xs md:text-sm rounded-xl font-bold whitespace-nowrap">Logout</button>
         </div>
     </header>
 
-    <div id="sidebar-left" class="fixed inset-y-0 left-0 w-72 bg-white dark:bg-slate-900 shadow-2xl sidebar -translate-x-full flex flex-col text-slate-900 dark:text-white">
+    <div id="sidebar-left" class="fixed inset-y-0 left-0 w-64 md:w-72 bg-white dark:bg-slate-900 shadow-2xl sidebar -translate-x-full flex flex-col text-slate-900 dark:text-white">
         <div class="p-6 flex-1 overflow-y-auto">
             <div class="flex justify-between items-center border-b pb-2 mb-10">
-                <h2 id="sidebar-title" data-translate="main_menu" class="text-xl font-bold">Main Menu</h2>
-                <button id="sidebar-right-icon" onclick="toggleSidebar(event)" class="text-2xl hover:text-blue-500 transition hidden">☰</button>
+                <h2 id="sidebar-title" data-translate="main_menu" class="text-lg md:text-xl font-bold">Main Menu</h2>
+                <button id="sidebar-right-icon" onclick="toggleSidebar(event)" class="text-xl md:text-2xl hover:text-blue-500 transition hidden">☰</button>
             </div>
-            <nav class="space-y-4">
+            <nav class="space-y-4 text-sm md:text-base">
                 <a href="#" data-translate="home" onclick="location.reload()" class="block p-3 rounded-lg hover:bg-blue-50 dark:hover:bg-slate-800 transition text-slate-900 dark:text-white">Home</a>
                 
                 <button id="admin-publish-btn" data-translate="publish_file" onclick="openModal('admin-publish-modal')" class="hidden w-full text-left p-3 rounded-lg bg-green-600 text-white font-bold hover:bg-green-700 transition shadow-md">
                     📤 Publish File
                 </button>
-                <button id="admin-view-polls-btn" onclick="openAddedPollsModal()" class="hidden w-full text-left p-3 rounded-lg bg-purple-600 text-white font-bold hover:bg-purple-700 transition shadow-md">
+                <button id="admin-view-polls-btn" onclick="openAdminPollsSubjectsModal()" class="hidden w-full text-left p-3 rounded-lg bg-purple-600 text-white font-bold hover:bg-purple-700 transition shadow-md">
                     📊 Added Polls
                 </button>
                 
@@ -101,15 +110,15 @@
             </nav>
         </div>
         <div class="p-6 border-t">
-            <button onclick="openModal('settings-modal')" class="w-full flex items-center justify-center gap-2 p-3 bg-gray-200 dark:bg-slate-800 rounded-xl font-bold hover:bg-gray-300 transition text-slate-900 dark:text-white">
+            <button onclick="openModal('settings-modal')" class="w-full flex items-center justify-center gap-2 p-3 bg-gray-200 dark:bg-slate-800 rounded-xl font-bold hover:bg-gray-300 transition text-slate-900 dark:text-white text-sm md:text-base">
                 ⚙️ <span data-translate="settings">Settings</span>
             </button>
         </div>
     </div>
 
-    <main class="max-w-7xl mx-auto p-6 space-y-10">
-        <section id="announcement-section" class="relative bg-white dark:bg-slate-800 p-8 rounded-3xl shadow-xl min-h-[300px] flex items-center justify-center overflow-hidden">
-            <div id="announcement-container" class="w-full h-full flex flex-col items-center justify-center space-y-4 text-slate-900 dark:text-white">
+    <main class="max-w-7xl mx-auto p-4 md:p-6 space-y-10 w-full">
+        <section id="announcement-section" class="relative bg-white dark:bg-slate-800 p-6 md:p-8 rounded-3xl shadow-xl min-h-[250px] md:min-h-[300px] flex items-center justify-center overflow-hidden">
+            <div id="announcement-container" class="w-full h-full flex flex-col items-center justify-center space-y-4 text-slate-900 dark:text-white text-center px-2 text-sm sm:text-base md:text-lg">
                 <p data-translate="news_placeholder" class="text-gray-400 italic">පුවත් සහ නිවේදන මෙහි දර්ශනය වේ (Admin setup required)</p>
             </div>
             <div id="admin-news-controls" class="hidden absolute top-4 right-4 flex gap-2">
@@ -117,29 +126,62 @@
             </div>
         </section>
 
-        <div id="subjects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 hidden"></div>
+        <div id="subjects-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 hidden"></div>
 
-        <div id="welcome-msg" class="text-center py-20">
-            <h2 data-translate="welcome_msg" class="text-3xl font-light text-gray-400">Welcome! Please sign in to access your educational hub.</h2>
+        <div id="welcome-msg" class="text-center py-16 md:py-20 px-4">
+            <h2 data-translate="welcome_msg" class="text-xl sm:text-2xl md:text-3xl font-light text-gray-400 max-w-2xl mx-auto">Welcome! Please sign in to access your educational hub.</h2>
         </div>
     </main>
 
+    <!-- Forgot Password Modal -->
+    <div id="forgot-password-modal" class="fixed inset-0 z-[3000] hidden flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div class="glass w-full max-w-sm p-6 md:p-8 relative text-slate-900 dark:text-white text-center">
+            <h2 class="text-xl md:text-2xl font-bold mb-4 text-blue-500">Reset Password</h2>
+            
+            <!-- Step 1: Enter Email -->
+            <div id="fp-step-email" class="space-y-4">
+                <p class="text-xs md:text-sm text-gray-400">Enter your registered email address to receive a verification code.</p>
+                <input type="email" id="fp-email-input" placeholder="Enter Email Address" class="w-full p-3 bg-white dark:bg-slate-800 rounded-xl outline-none border border-gray-300 dark:border-white/25 text-sm md:text-base text-slate-900 dark:text-white">
+                <button onclick="sendPasswordResetOTP()" class="w-full bg-blue-600 text-white p-3 rounded-xl font-bold hover:bg-blue-700 transition text-sm md:text-base shadow-lg">Send Verification Code</button>
+            </div>
+
+            <!-- Step 2: Verify OTP -->
+            <div id="fp-step-otp" class="space-y-4 hidden">
+                <p class="text-xs md:text-sm text-gray-400">We have transmitted a 6-digit code to your email. Enter it below.</p>
+                <input type="text" id="fp-otp-input" maxlength="6" placeholder="000000" class="w-full p-3 text-center bg-white dark:bg-slate-800 rounded-xl outline-none border border-gray-300 dark:border-white/25 text-lg md:text-xl font-bold tracking-widest text-slate-900 dark:text-white">
+                <button onclick="verifyPasswordResetOTP()" class="w-full bg-green-600 text-white p-3 rounded-xl font-bold hover:bg-green-700 transition text-sm md:text-base shadow-lg">Verify Code</button>
+            </div>
+
+            <!-- Step 3: Change Password -->
+            <div id="fp-step-password" class="space-y-4 hidden">
+                <p class="text-xs md:text-sm text-gray-400">Code verified successfully. Please configure your new password.</p>
+                <div class="relative">
+                    <input type="password" id="fp-new-pass" placeholder="New Password" class="w-full p-3 bg-white dark:bg-slate-800 rounded-xl outline-none border border-gray-300 dark:border-white/25 text-sm md:text-base text-slate-900 dark:text-white pr-10">
+                    <button type="button" onclick="togglePasswordVisibility('fp-new-pass')" class="absolute inset-y-0 right-0 pr-3 flex items-center text-sm">👁️</button>
+                </div>
+                <button onclick="updateUserPassword()" class="w-full bg-emerald-600 text-white p-3 rounded-xl font-bold hover:bg-emerald-700 transition text-sm md:text-base shadow-lg">Update Password</button>
+            </div>
+
+            <button onclick="closeModal('forgot-password-modal')" class="absolute top-4 right-4 text-sm">✕</button>
+        </div>
+    </div>
+
     <!-- OTP Verification Modal -->
-    <div id="otp-modal" class="fixed inset-0 z-[3000] hidden flex items-center justify-center bg-black/60 backdrop-blur-sm">
-        <div class="glass w-11/12 max-w-sm p-8 relative text-slate-900 dark:text-white text-center">
-            <h2 class="text-2xl font-bold mb-4 text-blue-500">Email Verification</h2>
-            <p class="text-xs mb-4 text-gray-400">We have sent a 6-digit verification code to your email. Please enter it below.</p>
-            <input type="text" id="otp-input" maxlength="6" placeholder="000000" oninput="checkOTPAutomatically()" class="w-full p-3 text-center bg-white dark:bg-slate-800 rounded-xl outline-none border border-gray-300 dark:border-white/25 text-xl font-bold tracking-widest text-slate-900 dark:text-white">
+    <div id="otp-modal" class="fixed inset-0 z-[3000] hidden flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div class="glass w-full max-w-sm p-8 relative text-slate-900 dark:text-white text-center">
+            <h2 class="text-xl md:text-2xl font-bold mb-4 text-blue-500">Email Verification</h2>
+            <p class="text-xs md:text-sm mb-4 text-gray-400">We have sent a 6-digit verification code to your email. Please enter it below.</p>
+            <input type="text" id="otp-input" maxlength="6" placeholder="000000" oninput="checkOTPAutomatically()" class="w-full p-3 text-center bg-white dark:bg-slate-800 rounded-xl outline-none border border-gray-300 dark:border-white/25 text-lg md:text-xl font-bold tracking-widest text-slate-900 dark:text-white">
             <p id="otp-error-msg" class="text-red-500 text-xs mt-2 hidden">Invalid code! Please check again.</p>
             <button onclick="closeModal('otp-modal')" class="absolute top-4 right-4">✕</button>
         </div>
     </div>
 
     <!-- Control Panel Modal -->
-    <div id="control-panel-modal" class="fixed inset-0 z-[2000] hidden flex items-center justify-center bg-black/60 backdrop-blur-sm text-white">
-        <div class="glass w-11/12 max-w-lg p-8 relative max-h-[90vh] overflow-y-auto">
-            <h2 class="text-2xl font-bold mb-6 text-amber-500">⚙️ Admin Control Panel</h2>
-            <div class="space-y-4">
+    <div id="control-panel-modal" class="fixed inset-0 z-[2000] hidden flex items-center justify-center bg-black/60 backdrop-blur-sm text-white p-4">
+        <div class="glass w-full max-w-lg p-6 md:p-8 relative max-h-[90vh] overflow-y-auto">
+            <h2 class="text-xl md:text-2xl font-bold mb-6 text-amber-500">⚙️ Admin Control Panel</h2>
+            <div class="space-y-4 text-sm md:text-base">
                 <button onclick="openModal('main-admin-settings-modal'); loadMainAdminData();" class="w-full bg-blue-600 p-3 rounded-xl font-bold hover:bg-blue-700 transition">👤 Main Administrator Account Setting</button>
                 <button onclick="openModal('other-admins-modal'); loadLicenceKeyUI();" class="w-full bg-purple-600 p-3 rounded-xl font-bold hover:bg-purple-700 transition">🔑 Other Admins & Licence Key</button>
                 <button onclick="openModal('admins-details-modal'); viewAdminsList();" class="w-full bg-emerald-600 p-3 rounded-xl font-bold hover:bg-emerald-700 transition">📋 Admins Details</button>
@@ -151,87 +193,87 @@
     </div>
 
     <!-- Main Admin Settings Modal -->
-    <div id="main-admin-settings-modal" class="fixed inset-0 z-[2100] hidden flex items-center justify-center bg-black/60 backdrop-blur-sm text-white">
-        <div class="glass w-11/12 max-w-md p-8 relative max-h-[85vh] overflow-y-auto text-slate-900 dark:text-white">
-            <h2 class="text-xl font-bold mb-6 text-blue-400">Main Administrator Account Setting</h2>
-            <div class="space-y-4">
-                <div><label class="block text-xs font-bold mb-1">User Name</label><input type="text" id="ma-user" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-sm text-slate-900 dark:text-white"></div>
+    <div id="main-admin-settings-modal" class="fixed inset-0 z-[2100] hidden flex items-center justify-center bg-black/60 backdrop-blur-sm text-white p-4">
+        <div class="glass w-full max-w-md p-6 md:p-8 relative max-h-[85vh] overflow-y-auto text-slate-900 dark:text-white">
+            <h2 class="text-lg md:text-xl font-bold mb-6 text-blue-400">Main Administrator Account Setting</h2>
+            <div class="space-y-4 text-xs md:text-sm">
+                <div><label class="block font-bold mb-1">User Name</label><input type="text" id="ma-user" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-slate-900 dark:text-white"></div>
                 <div>
-                    <label class="block text-xs font-bold mb-1">User Password</label>
+                    <label class="block font-bold mb-1">User Password</label>
                     <div class="relative">
-                        <input type="password" id="ma-pass" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-sm text-slate-900 dark:text-white pr-10">
+                        <input type="password" id="ma-pass" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-slate-900 dark:text-white pr-10">
                         <button type="button" onclick="togglePasswordVisibility('ma-pass')" class="absolute inset-y-0 right-0 pr-3 flex items-center text-sm">👁️</button>
                     </div>
                 </div>
-                <div><label class="block text-xs font-bold mb-1">Full Name</label><input type="text" id="ma-full" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-sm text-slate-900 dark:text-white"></div>
-                <div><label class="block text-xs font-bold mb-1">Email Account</label><input type="email" id="ma-email" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-sm text-slate-900 dark:text-white"></div>
-                <div><label class="block text-xs font-bold mb-1">Age</label><input type="number" id="ma-age" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-sm text-slate-900 dark:text-white"></div>
-                <div><label class="block text-xs font-bold mb-1">Birthday</label><input type="date" id="ma-dob" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-sm text-slate-900 dark:text-white"></div>
-                <div><label class="block text-xs font-bold mb-1">Contact Number</label><input type="text" id="ma-contact" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-sm text-slate-900 dark:text-white"></div>
-                <button onclick="saveMainAdminDetails()" class="w-full bg-green-600 p-3 rounded-xl font-bold text-white hover:bg-green-700 transition">Save Profile Changes</button>
+                <div><label class="block font-bold mb-1">Full Name</label><input type="text" id="ma-full" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-slate-900 dark:text-white"></div>
+                <div><label class="block font-bold mb-1">Email Account</label><input type="email" id="ma-email" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-slate-900 dark:text-white"></div>
+                <div><label class="block font-bold mb-1">Age</label><input type="number" id="ma-age" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-slate-900 dark:text-white"></div>
+                <div><label class="block font-bold mb-1">Birthday</label><input type="date" id="ma-dob" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-slate-900 dark:text-white"></div>
+                <div><label class="block font-bold mb-1">Contact Number</label><input type="text" id="ma-contact" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-slate-900 dark:text-white"></div>
+                <button onclick="saveMainAdminDetails()" class="w-full bg-green-600 p-3 rounded-xl font-bold text-white hover:bg-green-700 transition text-sm md:text-base">Save Profile Changes</button>
             </div>
             <button onclick="closeModal('main-admin-settings-modal')" class="absolute top-4 right-4 text-xl">✕</button>
         </div>
     </div>
 
     <!-- Other Admins Modal -->
-    <div id="other-admins-modal" class="fixed inset-0 z-[2100] hidden flex items-center justify-center bg-black/60 backdrop-blur-sm text-white">
-        <div class="glass w-11/12 max-w-md p-8 relative">
-            <h2 class="text-xl font-bold mb-6 text-purple-400">Other Admins Licence Configuration</h2>
+    <div id="other-admins-modal" class="fixed inset-0 z-[2100] hidden flex items-center justify-center bg-black/60 backdrop-blur-sm text-white p-4">
+        <div class="glass w-full max-w-md p-6 md:p-8 relative">
+            <h2 class="text-lg md:text-xl font-bold mb-6 text-purple-400">Other Admins Licence Configuration</h2>
             <div class="space-y-4">
                 <div>
                     <label class="block text-sm font-bold mb-2">Admin Licence Key</label>
-                    <input type="text" id="admin-licence-key-input" class="w-full p-3 bg-white dark:bg-slate-800 border rounded-xl text-slate-900 dark:text-white font-mono text-center text-lg">
+                    <input type="text" id="admin-licence-key-input" class="w-full p-3 bg-white dark:bg-slate-800 border rounded-xl text-slate-900 dark:text-white font-mono text-center text-base md:text-lg">
                 </div>
-                <button onclick="saveLicenceKey()" class="w-full bg-green-600 p-3 rounded-xl font-bold text-white hover:bg-green-700 transition">Update Licence Key</button>
+                <button onclick="saveLicenceKey()" class="w-full bg-green-600 p-3 rounded-xl font-bold text-white hover:bg-green-700 transition text-sm md:text-base">Update Licence Key</button>
             </div>
             <button onclick="closeModal('other-admins-modal')" class="absolute top-4 right-4 text-xl">✕</button>
         </div>
     </div>
 
-    <!-- Admins Details Modal (Updated Search Bar & IP functionality) -->
-    <div id="admins-details-modal" class="fixed inset-0 z-[2100] hidden flex items-center justify-center bg-black/60 backdrop-blur-sm text-white">
-        <div class="glass w-11/12 max-w-xl p-8 relative max-h-[85vh] flex flex-col">
-            <h2 class="text-xl font-bold mb-4 text-emerald-400">📋 Sub-Admins Registration Records</h2>
+    <!-- Admins Details Modal -->
+    <div id="admins-details-modal" class="fixed inset-0 z-[2100] hidden flex items-center justify-center bg-black/60 backdrop-blur-sm text-white p-4">
+        <div class="glass w-full max-w-xl p-6 md:p-8 relative max-h-[85vh] flex flex-col">
+            <h2 class="text-lg md:text-xl font-bold mb-4 text-emerald-400">📋 Sub-Admins Registration Records</h2>
             <div class="mb-4">
-                <input type="text" id="admin-search-bar" placeholder="Type admin name and press Enter..." class="w-full p-3 bg-white dark:bg-slate-800 border rounded-xl text-slate-900 dark:text-white text-sm outline-none" onkeypress="handleAdminSearchKeyPress(event)">
+                <input type="text" id="admin-search-bar" placeholder="Type admin name and press Enter..." class="w-full p-3 bg-white dark:bg-slate-800 border rounded-xl text-slate-900 dark:text-white text-xs md:text-sm outline-none" onkeypress="handleAdminSearchKeyPress(event)">
             </div>
             <div id="admins-list-container" class="flex-1 overflow-y-auto space-y-4 pr-1"></div>
             <button onclick="closeModal('admins-details-modal')" class="absolute top-4 right-4 text-xl">✕</button>
         </div>
     </div>
 
-    <!-- Other Users Modal (Updated Search Bar & IP functionality) -->
-    <div id="other-users-modal" class="fixed inset-0 z-[2100] hidden flex items-center justify-center bg-black/60 backdrop-blur-sm text-white">
-        <div class="glass w-11/12 max-w-2xl p-8 relative max-h-[85vh] flex flex-col">
-            <h2 class="text-xl font-bold mb-4 text-indigo-400">👥 Registered Students Database</h2>
+    <!-- Other Users Modal -->
+    <div id="other-users-modal" class="fixed inset-0 z-[2100] hidden flex items-center justify-center bg-black/60 backdrop-blur-sm text-white p-4">
+        <div class="glass w-full max-w-2xl p-6 md:p-8 relative max-h-[85vh] flex flex-col">
+            <h2 class="text-lg md:text-xl font-bold mb-4 text-indigo-400">👥 Registered Students Database</h2>
             <div class="mb-4">
-                <input type="text" id="student-search-bar" placeholder="Type user name and press Enter..." class="w-full p-3 bg-white dark:bg-slate-800 border rounded-xl text-slate-900 dark:text-white text-sm outline-none" onkeypress="handleStudentSearchKeyPress(event)">
+                <input type="text" id="student-search-bar" placeholder="Type user name and press Enter..." class="w-full p-3 bg-white dark:bg-slate-800 border rounded-xl text-slate-900 dark:text-white text-xs md:text-sm outline-none" onkeypress="handleStudentSearchKeyPress(event)">
             </div>
             <div id="users-list-container" class="flex-1 overflow-y-auto space-y-4 pr-1"></div>
             <button onclick="closeModal('other-users-modal')" class="absolute top-4 right-4 text-xl">✕</button>
         </div>
     </div>
 
-    <!-- Site Settings Modal (Global Styles Customizer) -->
-    <div id="site-settings-modal" class="fixed inset-0 z-[2100] hidden flex items-center justify-center bg-black/60 backdrop-blur-sm text-white">
-        <div class="glass w-11/12 max-w-md p-8 relative max-h-[85vh] overflow-y-auto text-slate-900 dark:text-white">
-            <h2 class="text-xl font-bold mb-4 text-yellow-500">🌐 Global Site Settings</h2>
-            <div class="space-y-4">
+    <!-- Site Settings Modal -->
+    <div id="site-settings-modal" class="fixed inset-0 z-[2100] hidden flex items-center justify-center bg-black/60 backdrop-blur-sm text-white p-4">
+        <div class="glass w-full max-w-md p-6 md:p-8 relative max-h-[85vh] overflow-y-auto text-slate-900 dark:text-white">
+            <h2 class="text-lg md:text-xl font-bold mb-4 text-yellow-500">🌐 Global Site Settings</h2>
+            <div class="space-y-4 text-xs md:text-sm">
                 <div>
-                    <label class="block text-xs mb-1">Global Background Theme Color</label>
+                    <label class="block mb-1">Global Background Theme Color</label>
                     <input type="color" id="site-global-bg" onchange="applyGlobalSiteSettings()" class="w-full h-10 rounded cursor-pointer">
                 </div>
                 <div>
-                    <label class="block text-xs mb-1">Global Main Text Color</label>
+                    <label class="block mb-1">Global Main Text Color</label>
                     <input type="color" id="site-global-text" onchange="applyGlobalSiteSettings()" class="w-full h-10 rounded cursor-pointer">
                 </div>
                 <div>
-                    <label class="block text-xs mb-1">Global Heading Style (Font Size)</label>
-                    <select id="site-global-heading-size" onchange="applyGlobalSiteSettings()" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-xs text-black dark:text-white">
-                        <option value="text-2xl">Small</option>
-                        <option value="text-4xl" selected>Default Large</option>
-                        <option value="text-5xl">Extra Large</option>
+                    <label class="block mb-1">Global Heading Style (Font Size)</label>
+                    <select id="site-global-heading-size" onchange="applyGlobalSiteSettings()" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-black dark:text-white">
+                        <option value="text-xl sm:text-2xl">Small</option>
+                        <option value="text-xl sm:text-2xl md:text-4xl" selected>Default Large</option>
+                        <option value="text-2xl sm:text-3xl md:text-5xl">Extra Large</option>
                     </select>
                 </div>
                 <p class="text-[10px] text-gray-400 italic">Note: Changes made here reflect instantly across all student landing elements globally.</p>
@@ -241,28 +283,28 @@
     </div>
 
     <!-- Settings Modal -->
-    <div id="settings-modal" class="fixed inset-0 z-[2000] hidden flex items-center justify-center bg-black/50 backdrop-blur-sm text-slate-900 dark:text-white">
-        <div class="glass w-11/12 max-w-md p-8 relative text-slate-900 dark:text-white">
-            <h2 id="settings-window-name" data-translate="settings" class="text-2xl font-bold mb-6">Settings</h2>
+    <div id="settings-modal" class="fixed inset-0 z-[2000] hidden flex items-center justify-center bg-black/50 backdrop-blur-sm text-slate-900 dark:text-white p-4">
+        <div class="glass w-full max-w-md p-6 md:p-8 relative text-slate-900 dark:text-white">
+            <h2 id="settings-window-name" data-translate="settings" class="text-xl md:text-2xl font-bold mb-6">Settings</h2>
             
-            <div id="user-customization-options" class="hidden space-y-4 mb-6 border-b pb-4">
-                <h3 class="font-bold text-sm text-blue-500">Page Customize (පිටුව හැඩගැන්වීම)</h3>
+            <div id="user-customization-options" class="hidden space-y-4 mb-6 border-b pb-4 text-xs md:text-sm">
+                <h3 class="font-bold text-blue-500">Page Customize (පිටුව හැඩගැන්වීම)</h3>
                 <div>
-                    <label class="block text-xs mb-1">Background Color</label>
+                    <label class="block mb-1">Background Color</label>
                     <input type="color" id="user-bg-color" onchange="customizeUserPage()" class="w-full h-10 rounded cursor-pointer">
                 </div>
                 <div>
-                    <label class="block text-xs mb-1">User Name Display Text</label>
-                    <input type="text" id="user-custom-name" oninput="customizeUserPage()" placeholder="Custom Nickname" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-sm">
+                    <label class="block mb-1">User Name Display Text</label>
+                    <input type="text" id="user-custom-name" oninput="customizeUserPage()" placeholder="Custom Nickname" class="w-full p-2 bg-white dark:bg-slate-800 border rounded">
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label class="block text-xs mb-1">Font Color</label>
+                        <label class="block mb-1">Font Color</label>
                         <input type="color" id="user-font-color" onchange="customizeUserPage()" class="w-full h-10 rounded cursor-pointer">
                     </div>
                     <div>
-                        <label class="block text-xs mb-1">Font Format</label>
-                        <select id="user-font-format" onchange="customizeUserPage()" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-xs text-black dark:text-white">
+                        <label class="block mb-1">Font Format</label>
+                        <select id="user-font-format" onchange="customizeUserPage()" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-black dark:text-white">
                             <option value="normal">Normal</option>
                             <option value="bold">Bold</option>
                             <option value="italic">Italic</option>
@@ -272,9 +314,9 @@
                 </div>
             </div>
 
-            <div class="space-y-6">
+            <div class="space-y-6 text-sm md:text-base">
                 <div>
-                    <label data-translate="theme" class="block text-sm font-bold mb-3">Theme / පසුබිම</label>
+                    <label data-translate="theme" class="block font-bold mb-3">Theme / පසුබිම</label>
                     <select id="theme-dropdown" onchange="setTheme(this.value)" class="w-full p-3 bg-white dark:bg-slate-700 rounded-lg border outline-none text-slate-900 dark:text-white">
                         <option value="light">Light</option>
                         <option value="dark">Dark</option>
@@ -282,7 +324,7 @@
                     </select>
                 </div>
                 <div>
-                    <label data-translate="language" class="block text-sm font-bold mb-3">Language / භාෂාව</label>
+                    <label data-translate="language" class="block font-bold mb-3">Language / භාෂාව</label>
                     <select id="lang-dropdown" onchange="changeLanguage(this.value)" class="w-full p-3 bg-white dark:bg-slate-700 rounded-lg border outline-none text-slate-900 dark:text-white">
                         <option value="si">සිංහල</option>
                         <option value="ta">தமிழ்</option>
@@ -295,31 +337,37 @@
     </div>
 
     <!-- Sign In Modal -->
-    <div id="signin-modal" class="fixed inset-0 z-[2000] hidden flex items-center justify-center bg-black/50 backdrop-blur-sm">
-        <div class="glass w-11/12 max-w-sm p-8 relative text-slate-900 dark:text-white">
-            <h2 data-translate="signin" class="text-2xl font-bold mb-6">Sign In</h2>
+    <div id="signin-modal" class="fixed inset-0 z-[2000] hidden flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div class="glass w-full max-w-sm p-6 md:p-8 relative text-slate-900 dark:text-white">
+            <h2 data-translate="signin" class="text-xl md:text-2xl font-bold mb-6">Sign In</h2>
             <div class="space-y-4">
-                <input type="text" id="login-user" placeholder="User Name" class="w-full p-3 bg-white dark:bg-slate-800 rounded-xl outline-none border border-gray-300 dark:border-white/25 focus:border-blue-500 transition text-slate-900 dark:text-white">
+                <input type="text" id="login-user" placeholder="User Name" class="w-full p-3 bg-white dark:bg-slate-800 rounded-xl outline-none border border-gray-300 dark:border-white/25 focus:border-blue-500 transition text-sm md:text-base text-slate-900 dark:text-white">
                 <div class="relative">
-                    <input type="password" id="login-pass" placeholder="Password" onkeypress="handleLoginKeyPress(event)" class="w-full p-3 bg-white dark:bg-slate-800 rounded-xl outline-none border border-gray-300 dark:border-white/25 focus:border-blue-500 transition text-slate-900 dark:text-white pr-10">
+                    <input type="password" id="login-pass" placeholder="Password" onkeypress="handleLoginKeyPress(event)" class="w-full p-3 bg-white dark:bg-slate-800 rounded-xl outline-none border border-gray-300 dark:border-white/25 focus:border-blue-500 transition text-sm md:text-base text-slate-900 dark:text-white pr-10">
                     <button type="button" onclick="togglePasswordVisibility('login-pass')" class="absolute inset-y-0 right-0 pr-3 flex items-center text-sm">👁️</button>
                 </div>
-                <button onclick="handleLogin()" data-translate="login_btn" class="w-full bg-blue-600 text-white p-3 rounded-xl font-bold shadow-lg hover:bg-blue-700 transition">Login</button>
+                
+                <!-- Forgot Password Trigger -->
+                <div class="text-right">
+                    <button onclick="closeModal('signin-modal'); openForgotPasswordModal();" class="text-xs text-blue-500 hover:underline font-bold">Forgot Password?</button>
+                </div>
+
+                <button onclick="handleLogin()" data-translate="login_btn" class="w-full bg-blue-600 text-white p-3 rounded-xl font-bold shadow-lg hover:bg-blue-700 transition text-sm md:text-base">Login</button>
             </div>
-            <p class="mt-6 text-center text-sm">Don't have an account? <button onclick="openRegister()" data-translate="register_btn" class="text-blue-500 font-bold underline">Register</button></p>
+            <p class="mt-6 text-center text-xs md:text-sm">Don't have an account? <button onclick="openRegister()" data-translate="register_btn" class="text-blue-500 font-bold underline">Register</button></p>
             <div class="mt-2 text-center text-xs">
                 <button onclick="closeModal('signin-modal'); openAdminRegister();" class="text-amber-500 font-bold underline">Create Admin Account</button>
             </div>
-            <button onclick="closeModal('signin-modal')" class="absolute top-4 right-4">✕</button>
+            <button onclick="closeModal('signin-modal')" class="absolute top-4 right-4 text-sm">✕</button>
         </div>
     </div>
 
     <!-- Register Modal -->
-    <div id="register-modal" class="fixed inset-0 z-[2000] hidden flex items-center justify-center bg-black/50 backdrop-blur-sm">
-        <div class="glass w-11/12 max-w-2xl p-8 relative max-h-[90vh] overflow-y-auto text-slate-900 dark:text-white">
-            <h2 data-translate="create_account" class="text-2xl font-bold mb-6">Create Account</h2>
-            <form id="reg-form" onsubmit="handleRegistration(event)" class="space-y-4">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div id="register-modal" class="fixed inset-0 z-[2000] hidden flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div class="glass w-full max-w-2xl p-6 md:p-8 relative max-h-[90vh] overflow-y-auto text-slate-900 dark:text-white">
+            <h2 data-translate="create_account" class="text-xl md:text-2xl font-bold mb-6">Create Account</h2>
+            <form id="reg-form" onsubmit="handleRegistration(event)" class="space-y-4 text-sm">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <input type="text" id="reg-username-input" placeholder="User Name" required class="p-3 bg-white dark:bg-slate-800 border rounded-xl outline-none text-slate-900 dark:text-white">
                     <input type="text" id="reg-name" placeholder="Full Name" required class="p-3 bg-white dark:bg-slate-800 border rounded-xl outline-none text-slate-900 dark:text-white">
                     <input type="number" id="reg-age" placeholder="Age" required class="p-3 bg-white dark:bg-slate-800 border rounded-xl outline-none text-slate-900 dark:text-white">
@@ -340,9 +388,9 @@
                         <div class="grid grid-cols-2 md:grid-cols-3 gap-2 bg-white/20 p-2 rounded-lg">
                             <label class="flex items-center gap-1"><input type="checkbox" checked disabled class="core-sub-chk"> බුද්ධ ධර්මය</label>
                             <label class="flex items-center gap-1"><input type="checkbox" checked disabled class="core-sub-chk"> සිංහල</label>
-                            <label class="flex items-center gap-1"><input type="checkbox" checked disabled class="core-sub-chk"> | ඉතිහාසය</label>
+                            <label class="flex items-center gap-1"><input type="checkbox" checked disabled class="core-sub-chk"> ඉතිහාසය</label>
                             <label class="flex items-center gap-1"><input type="checkbox" checked disabled class="core-sub-chk"> ගණිතය</label>
-                            <label class="flex items-center gap-1"><input type="checkbox" checked disabled class="core-sub-chk"> | ඉංග්‍රීසි</label>
+                            <label class="flex items-center gap-1"><input type="checkbox" checked disabled class="core-sub-chk"> ඉංග්‍රීසි</label>
                             <label class="flex items-center gap-1"><input type="checkbox" checked disabled class="core-sub-chk"> විද්‍යාව</label>
                         </div>
                     </div>
@@ -381,18 +429,18 @@
                         </div>
                     </div>
                 </div>
-                <button type="submit" data-translate="complete_reg" class="w-full bg-blue-600 text-white p-4 rounded-xl font-bold shadow-xl">Complete Registration</button>
+                <button type="submit" data-translate="complete_reg" class="w-full bg-blue-600 text-white p-4 rounded-xl font-bold shadow-xl text-sm md:text-base">Complete Registration</button>
             </form>
-            <button onclick="closeModal('register-modal')" class="absolute top-4 right-4">✕</button>
+            <button onclick="closeModal('register-modal')" class="absolute top-4 right-4 text-sm">✕</button>
         </div>
     </div>
 
-    <!-- Admin Account Registration Modal (Licence key bound) -->
-    <div id="admin-register-modal" class="fixed inset-0 z-[2000] hidden flex items-center justify-center bg-black/50 backdrop-blur-sm">
-        <div class="glass w-11/12 max-w-2xl p-8 relative max-h-[90vh] overflow-y-auto text-slate-900 dark:text-white">
-            <h2 class="text-2xl font-bold mb-4 text-amber-500">Create Sub-Admin Account</h2>
-            <form id="admin-reg-form" onsubmit="handleAdminRegistration(event)" class="space-y-4">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <!-- Admin Account Registration Modal -->
+    <div id="admin-register-modal" class="fixed inset-0 z-[2000] hidden flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div class="glass w-full max-w-2xl p-6 md:p-8 relative max-h-[90vh] overflow-y-auto text-slate-900 dark:text-white">
+            <h2 class="text-xl md:text-2xl font-bold mb-4 text-amber-500">Create Sub-Admin Account</h2>
+            <form id="admin-reg-form" onsubmit="handleAdminRegistration(event)" class="space-y-4 text-sm">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <input type="text" id="areg-username" placeholder="User Name" required class="p-3 bg-white dark:bg-slate-800 border rounded-xl outline-none text-slate-900 dark:text-white">
                     <input type="text" id="areg-name" placeholder="Full Name" required class="p-3 bg-white dark:bg-slate-800 border rounded-xl outline-none text-slate-900 dark:text-white">
                     <input type="number" id="areg-age" placeholder="Age" required class="p-3 bg-white dark:bg-slate-800 border rounded-xl outline-none text-slate-900 dark:text-white">
@@ -416,76 +464,92 @@
                     <p class="font-bold text-blue-500 mb-2">Select Assigned Subjects (ඇඩ්මින්වරුන්ට විෂයයන් තෝරාගැනීම අනිවාර්ය නොවේ):</p>
                     <div class="grid grid-cols-2 md:grid-cols-3 gap-2">
                         <label class="flex items-center gap-1"><input type="checkbox" name="areg-subs" value="බුද්ධ ධර්මය"> බුද්ධ ධර්මය</label>
-                        <label class="flex items-center gap-1"><input type="checkbox" name="areg-subs" value="සිංහල"> සිංහල</label>
+                        <label class="flex items-center gap-1"><input type="checkbox" name="areg-subs" value="සිංහල">සිංහල</label>
                         <label class="flex items-center gap-1"><input type="checkbox" name="areg-subs" value="ඉතිහාසය"> ඉතිහාසය</label>
                         <label class="flex items-center gap-1"><input type="checkbox" name="areg-subs" value="ගණිතය"> ගණිතය</label>
                         <label class="flex items-center gap-1"><input type="checkbox" name="areg-subs" value="ඉංග්‍රීසි"> ඉංග්‍රීසි</label>
                         <label class="flex items-center gap-1"><input type="checkbox" name="areg-subs" value="විද්‍යාව"> විද්‍යාව</label>
                     </div>
                 </div>
-                <button type="submit" class="w-full bg-amber-600 text-white p-4 rounded-xl font-bold shadow-xl hover:bg-amber-700 transition">Authorise & Create Admin Account</button>
+                <button type="submit" class="w-full bg-amber-600 text-white p-4 rounded-xl font-bold shadow-xl hover:bg-amber-700 transition text-sm md:text-base">Authorise & Create Admin Account</button>
             </form>
-            <button onclick="closeModal('admin-register-modal')" class="absolute top-4 right-4">✕</button>
+            <button onclick="closeModal('admin-register-modal')" class="absolute top-4 right-4 text-sm">✕</button>
         </div>
     </div>
 
-    <!-- Admin Added Polls Modal -->
-    <div id="admin-added-polls-modal" class="fixed inset-0 z-[2000] hidden flex items-center justify-center bg-black/70 backdrop-blur-sm text-white">
-        <div class="glass w-11/12 max-w-3xl p-8 relative h-[85vh] flex flex-col">
-            <h2 class="text-2xl font-bold mb-4 text-purple-400">📊 Admin - All Added Polls</h2>
+    <!-- NEW MODAL FOR ADMIN POLLS SUBJECT SELECTION -->
+    <div id="admin-polls-subjects-modal" class="fixed inset-0 z-[2000] hidden flex items-center justify-center bg-black/70 backdrop-blur-sm text-white p-4">
+        <div class="glass w-full max-w-3xl p-6 md:p-8 relative h-[80vh] flex flex-col">
+            <h2 class="text-xl md:text-2xl font-bold mb-4 text-purple-400">📊 Admin - Select Subject to View Polls</h2>
+            <div id="admin-polls-subjects-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 overflow-y-auto pr-2"></div>
+            <button onclick="closeModal('admin-polls-subjects-modal')" class="absolute top-4 right-4 text-xl">✕</button>
+        </div>
+    </div>
+
+    <!-- Admin Added Polls Modal (UPDATED FOR SPECIFIC SUBJECT WITH SEARCH BAR) -->
+    <div id="admin-added-polls-modal" class="fixed inset-0 z-[2100] hidden flex items-center justify-center bg-black/70 backdrop-blur-sm text-white p-4">
+        <div class="glass w-full max-w-3xl p-6 md:p-8 relative h-[85vh] flex flex-col">
+            <h2 id="admin-added-polls-title" class="text-xl md:text-2xl font-bold mb-2 text-purple-400">📊 Admin - Added Polls Folders</h2>
+            <div class="mb-4">
+                <input type="text" id="admin-polls-folder-search" placeholder="Type folder title and press Enter..." class="w-full p-3 bg-slate-800 rounded-xl border border-white/20 text-white outline-none focus:border-purple-500 text-sm" onkeypress="handleAdminPollsFolderSearch(event)">
+            </div>
             <div id="added-polls-list" class="flex-1 overflow-y-auto space-y-4 pr-2"></div>
-            <button onclick="closeModal('admin-added-polls-modal')" class="absolute top-4 right-4 text-xl">✕</button>
+            <button onclick="closeModal('admin-added-polls-modal'); openModal('admin-polls-subjects-modal');" class="absolute top-4 right-4 text-xl">✕</button>
         </div>
     </div>
 
     <!-- Admin Publish Modal -->
-    <div id="admin-publish-modal" class="fixed inset-0 z-[2000] hidden flex items-center justify-center bg-black/50 backdrop-blur-sm text-white">
-        <div class="glass w-11/12 max-w-2xl p-8 relative">
-            <h2 data-translate="publish_title" class="text-2xl font-bold mb-6 text-green-400">Select Subject to Publish</h2>
-            <div id="admin-subject-buttons" class="grid grid-cols-2 md:grid-cols-3 gap-3 text-white"></div>
-            <button onclick="closeModal('admin-publish-modal')" class="absolute top-4 right-4">✕</button>
+    <div id="admin-publish-modal" class="fixed inset-0 z-[2000] hidden flex items-center justify-center bg-black/50 backdrop-blur-sm text-white p-4">
+        <div class="glass w-full max-w-2xl p-6 md:p-8 relative">
+            <h2 data-translate="publish_title" class="text-xl md:text-2xl font-bold mb-6 text-green-400">Select Subject to Publish</h2>
+            <div id="admin-subject-buttons" class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-white"></div>
+            <button onclick="closeModal('admin-publish-modal')" class="absolute top-4 right-4 text-sm">✕</button>
         </div>
     </div>
 
     <!-- Upload Path Modal -->
-    <div id="admin-upload-path-modal" class="fixed inset-0 z-[2100] hidden flex items-center justify-center bg-black/60 backdrop-blur-md text-white">
-        <div class="glass w-11/12 max-w-md p-8 relative">
-            <h2 id="upload-path-title" class="text-xl font-bold mb-6 text-yellow-400">Choose Upload Category</h2>
-            <div class="grid grid-cols-2 gap-4">
+    <div id="admin-upload-path-modal" class="fixed inset-0 z-[2100] hidden flex items-center justify-center bg-black/60 backdrop-blur-md text-white p-4">
+        <div class="glass w-full max-w-md p-6 md:p-8 relative">
+            <h2 id="upload-path-title" class="text-lg md:text-xl font-bold mb-6 text-yellow-400">Choose Upload Category</h2>
+            <div class="grid grid-cols-2 gap-4 text-sm md:text-base">
                 <button onclick="openPastPaperUploadForm()" class="p-4 bg-slate-800 rounded-xl border border-white/10 hover:border-blue-500">Past Paper (Form)</button>
                 <button onclick="openMCQCreator()" class="p-4 bg-indigo-900 rounded-xl border border-indigo-500/30 text-indigo-300 font-bold">✍️ Setup MCQ Poll</button>
                 <button onclick="triggerDirectUpload('project')" class="p-4 bg-slate-800 rounded-xl border border-white/10 hover:border-blue-500">Completed Project</button>
                 <button onclick="triggerDirectUpload('history')" class="p-4 bg-slate-800 rounded-xl border border-white/10 hover:border-blue-500">History File</button>
             </div>
-            <button onclick="closeModal('admin-upload-path-modal')" class="absolute top-4 right-4">✕</button>
+            <button onclick="closeModal('admin-upload-path-modal')" class="absolute top-4 right-4 text-sm">✕</button>
         </div>
     </div>
 
     <!-- Past Paper Form Modal -->
-    <div id="admin-pastpaper-form-modal" class="fixed inset-0 z-[2200] hidden flex items-center justify-center bg-black/70 backdrop-blur-sm text-white">
-        <div class="glass w-11/12 max-w-md p-8 relative">
-            <h2 class="text-xl font-bold mb-4 text-blue-400">Upload Past Paper Details</h2>
-            <div class="space-y-4 text-slate-900 dark:text-white">
+    <div id="admin-pastpaper-form-modal" class="fixed inset-0 z-[2200] hidden flex items-center justify-center bg-black/70 backdrop-blur-sm text-white p-4">
+        <div class="glass w-full max-w-md p-6 md:p-8 relative">
+            <h2 class="text-lg md:text-xl font-bold mb-4 text-blue-400">Upload Past Paper Details</h2>
+            <div class="space-y-4 text-slate-900 dark:text-white text-sm">
                 <input type="text" id="pp-title" placeholder="Document Title (e.g., Science Part I)" class="w-full p-3 bg-slate-800 rounded-xl border border-white/10 text-white outline-none">
                 <input type="number" id="pp-year" placeholder="Year (e.g., 2024)" class="w-full p-3 bg-slate-800 rounded-xl border border-white/10 text-white outline-none">
-                <input type="file" id="pp-file" accept="application/pdf" class="w-full text-sm text-gray-400">
-                <button onclick="saveDetailedPastPaper()" class="w-full bg-blue-600 p-3 rounded-xl font-bold text-white shadow-lg">Upload Data</button>
+                <input type="file" id="pp-file" accept="application/pdf" class="w-full text-xs md:text-sm text-gray-400">
+                <button onclick="saveDetailedPastPaper()" class="w-full bg-blue-600 p-3 rounded-xl font-bold text-white shadow-lg text-sm md:text-base">Upload Data</button>
             </div>
-            <button onclick="closeModal('admin-pastpaper-form-modal')" class="absolute top-4 right-4">✕</button>
+            <button onclick="closeModal('admin-pastpaper-form-modal')" class="absolute top-4 right-4 text-sm">✕</button>
         </div>
     </div>
 
     <!-- MCQ Setup Modal -->
     <div id="admin-mcq-setup-modal" class="fixed inset-0 z-[2200] hidden flex items-center justify-center bg-black/80 backdrop-blur-md text-white p-4">
-        <div class="glass w-full max-w-2xl h-[90vh] p-8 relative flex flex-col">
-            <h2 class="text-xl font-bold mb-2 text-indigo-400">Create MCQ Poll From Questionnaire & Answers</h2>
-            <div class="space-y-4 flex-1 overflow-y-auto pr-2 text-slate-900 dark:text-white">
+        <div class="glass w-full max-w-2xl h-[90vh] p-6 md:p-8 relative flex flex-col">
+            <h2 class="text-lg md:text-xl font-bold mb-2 text-indigo-400">Create MCQ Poll From Questionnaire & Answers</h2>
+            <div class="space-y-4 flex-1 overflow-y-auto pr-2 text-slate-900 dark:text-white text-xs md:text-sm">
                 <div>
-                    <label class="block text-xs font-bold text-yellow-400 mb-1">Step 1: Upload MCQ Question Paper (PDF)</label>
+                    <label class="block font-bold text-yellow-400 mb-1">Step 0: Poll Folder Title (කරුණාකර Folder එක සඳහා නමක් ඇතුළත් කරන්න)</label>
+                    <input type="text" id="mcq-folder-title" placeholder="उदा: 2024 First Term MCQ Test" class="w-full p-3 bg-slate-800 rounded-xl border border-white/10 text-white outline-none font-bold">
+                </div>
+                <div>
+                    <label class="block font-bold text-yellow-400 mb-1">Step 1: Upload MCQ Question Paper (PDF)</label>
                     <input type="file" id="mcq-q-pdf" accept="application/pdf" class="w-full text-white text-xs">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-green-400 mb-1">Step 2: Upload Answer Sheet PDF (Contains Question numbers & Correct Answer options)</label>
+                    <label class="block font-bold text-green-400 mb-1">Step 2: Upload Answer Sheet PDF (Contains Question numbers & Correct Answer options)</label>
                     <input type="file" id="mcq-a-pdf" accept="application/pdf" class="w-full text-white text-xs">
                 </div>
                 <hr class="border-white/10">
@@ -504,19 +568,19 @@
             </div>
             <div class="mt-4 flex justify-between items-center border-t pt-4">
                 <span class="text-xs text-white">Total Stacked: <span id="total-added-count" class="bg-indigo-600 px-2 py-1 rounded">0</span></span>
-                <button onclick="saveAndPublishCustomPoll()" class="bg-green-600 px-6 py-2 rounded-xl text-xs font-bold text-white">📥 Parse & Publish Generated Poll</button>
+                <button onclick="saveAndPublishCustomPoll()" class="bg-green-600 px-4 md:px-6 py-2 rounded-xl text-xs font-bold text-white">📥 Parse & Publish Generated Poll</button>
             </div>
-            <button onclick="closeModal('admin-mcq-setup-modal')" class="absolute top-4 right-4">✕</button>
+            <button onclick="closeModal('admin-mcq-setup-modal')" class="absolute top-4 right-4 text-sm">✕</button>
         </div>
     </div>
 
     <!-- Subject Action Modal -->
-    <div id="subject-action-modal" class="fixed inset-0 z-[2000] hidden flex items-center justify-center bg-black/50 backdrop-blur-sm text-white">
-        <div class="glass w-11/12 max-w-md p-8 relative text-white">
-            <h2 id="action-title" class="text-2xl font-bold mb-6 text-blue-400">Subject Hub</h2>
-            <div class="grid grid-cols-2 gap-4">
+    <div id="subject-action-modal" class="fixed inset-0 z-[2000] hidden flex items-center justify-center bg-black/50 backdrop-blur-sm text-white p-4">
+        <div class="glass w-full max-w-md p-6 md:p-8 relative text-white">
+            <h2 id="action-title" class="text-xl md:text-2xl font-bold mb-6 text-blue-400">Subject Hub</h2>
+            <div class="grid grid-cols-2 gap-4 text-sm md:text-base">
                 <button onclick="openExplorerModal('pastpaper')" class="p-4 bg-slate-800 rounded-2xl hover:border-blue-500 border border-white/10">Past Paper</button>
-                <button onclick="userViewMCQPoll()" class="p-4 bg-indigo-950 rounded-2xl hover:border-indigo-400 border border-indigo-500/30 text-indigo-300 font-bold">✍️ MCQ Poll</button>
+                <button onclick="userViewMCQPollFolderView()" class="p-4 bg-indigo-950 rounded-2xl hover:border-indigo-400 border border-indigo-500/30 text-indigo-300 font-bold">✍️ MCQ Poll</button>
                 <button onclick="openExplorerModal('project')" class="p-4 bg-slate-800 rounded-2xl hover:border-blue-500 border border-white/10">Completed Project</button>
                 <button onclick="openExplorerModal('history')" class="p-4 bg-slate-800 rounded-2xl hover:border-blue-500 border border-white/10">History</button>
             </div>
@@ -524,12 +588,35 @@
         </div>
     </div>
 
-    <!-- Data Explorer Modal -->
-    <div id="data-explorer-modal" class="fixed inset-0 z-[2300] hidden flex items-center justify-center bg-black/70 backdrop-blur-sm text-white">
-        <div class="glass w-11/12 max-w-2xl p-8 relative h-[80vh] flex flex-col">
-            <h2 id="explorer-title" class="text-2xl font-bold mb-2">Explore Records</h2>
+    <!-- MCQ Folder Explorer Modal -->
+    <div id="mcq-folders-modal" class="fixed inset-0 z-[2300] hidden flex items-center justify-center bg-black/80 backdrop-blur-sm text-white p-4">
+        <div class="glass w-full max-w-2xl p-6 md:p-8 relative h-[80vh] flex flex-col">
+            <h2 id="mcq-folder-view-title" class="text-xl md:text-2xl font-bold mb-2 text-indigo-400">MCQ Poll Folders</h2>
             <div class="mb-4">
-                <input type="text" id="explorer-search-input" placeholder="Type title and hit Enter to search..." class="w-full p-3 bg-slate-800 rounded-xl border border-white/20 text-white outline-none focus:border-blue-500" onkeypress="handleExplorerSearch(event)">
+                <input type="text" id="mcq-folder-search-input" placeholder="Type folder title and press Enter..." class="w-full p-3 bg-slate-800 rounded-xl border border-white/20 text-white outline-none focus:border-indigo-500 text-sm" onkeypress="handleMCQFolderSearch(event)">
+            </div>
+            <div id="mcq-folders-container" class="flex-1 overflow-y-auto space-y-3 pr-2"></div>
+            <button onclick="closeModal('mcq-folders-modal')" class="absolute top-4 right-4 text-xl">✕</button>
+        </div>
+    </div>
+
+    <!-- Score Results Dialog Box Modal -->
+    <div id="score-result-modal" class="fixed inset-0 z-[2600] hidden flex items-center justify-center bg-black/85 backdrop-blur-md text-white p-4">
+        <div class="glass w-full max-w-md p-6 md:p-8 text-center relative flex flex-col items-center">
+            <h2 class="text-2xl font-bold text-green-400 mb-2">🎯 Quiz Results</h2>
+            <div id="result-emoji-container" class="text-7xl my-4 min-h-[90px] animate-bounce"></div>
+            <div id="result-score-details" class="text-lg font-semibold space-y-2 my-2"></div>
+            <div id="result-advice-container" class="mt-4 p-4 bg-white/5 rounded-xl text-sm italic text-yellow-300 max-w-sm"></div>
+            <button onclick="closeModal('score-result-modal')" class="mt-6 bg-blue-600 hover:bg-blue-700 text-white font-bold px-8 py-3 rounded-xl shadow-lg transition text-sm">Close Results</button>
+        </div>
+    </div>
+
+    <!-- Data Explorer Modal -->
+    <div id="data-explorer-modal" class="fixed inset-0 z-[2300] hidden flex items-center justify-center bg-black/70 backdrop-blur-sm text-white p-4">
+        <div class="glass w-full max-w-2xl p-6 md:p-8 relative h-[80vh] flex flex-col">
+            <h2 id="explorer-title" class="text-xl md:text-2xl font-bold mb-2">Explore Records</h2>
+            <div class="mb-4">
+                <input type="text" id="explorer-search-input" placeholder="Type title and hit Enter to search..." class="w-full p-3 bg-slate-800 rounded-xl border border-white/20 text-white outline-none focus:border-blue-500 text-sm" onkeypress="handleExplorerSearch(event)">
             </div>
             <div id="explorer-list-container" class="flex-1 overflow-y-auto space-y-3 pr-2"></div>
             <button onclick="closeModal('data-explorer-modal')" class="absolute top-4 right-4 text-xl">✕</button>
@@ -539,67 +626,67 @@
     <!-- Media Viewer Modal -->
     <div id="media-viewer-modal" class="fixed inset-0 z-[2600] hidden flex items-center justify-center bg-black/95 text-white p-4">
         <div class="glass w-full max-w-4xl h-[90vh] p-6 relative flex flex-col">
-            <h2 id="media-viewer-title" class="text-xl font-bold mb-4">Media File Viewer</h2>
+            <h2 id="media-viewer-title" class="text-lg md:text-xl font-bold mb-4">Media File Viewer</h2>
             <div id="media-content-area" class="flex-1 bg-white/5 rounded-xl overflow-hidden mb-4 flex items-center justify-center"></div>
-            <button onclick="closeModal('media-viewer-modal')" class="bg-red-600 px-6 py-2 rounded-xl font-bold ml-auto">Close</button>
+            <button onclick="closeModal('media-viewer-modal')" class="bg-red-600 px-6 py-2 rounded-xl font-bold ml-auto text-sm md:text-base">Close</button>
         </div>
     </div>
 
     <!-- MCQ Player Modal -->
-    <div id="mcq-player-modal" class="fixed inset-0 z-[2500] hidden flex items-center justify-center bg-black/95 text-white">
-        <div class="glass w-11/12 max-w-2xl p-8 relative max-h-[90vh] overflow-y-auto flex flex-col">
-            <h2 id="quiz-title" class="text-xl font-bold mb-2 text-indigo-400">MCQ Poll Live Session</h2>
+    <div id="mcq-player-modal" class="fixed inset-0 z-[2500] hidden flex items-center justify-center bg-black/95 text-white p-4">
+        <div class="glass w-full max-w-2xl p-6 md:p-8 relative max-h-[90vh] overflow-y-auto flex flex-col">
+            <h2 id="quiz-title" class="text-lg md:text-xl font-bold mb-2 text-indigo-400">MCQ Poll Live Session</h2>
             <p id="quiz-subtitle" class="text-xs text-gray-400 mb-4"></p>
-            <div id="quiz-content" class="space-y-6 flex-1 overflow-y-auto pr-2"></div>
-            <div class="mt-6 border-t pt-4 flex justify-between items-center">
-                <button onclick="closeModal('mcq-player-modal')" class="text-gray-400 underline text-sm">Cancel</button>
+            <div id="quiz-content" class="space-y-6 flex-1 overflow-y-auto pr-2 text-sm"></div>
+            <div class="mt-6 border-t pt-4 flex flex-wrap gap-2 justify-between items-center">
+                <button onclick="closeModal('mcq-player-modal')" class="text-gray-400 underline text-xs md:text-sm">Cancel</button>
                 <div class="flex gap-2">
-                    <button onclick="viewCompletedProjectsHistory()" class="bg-amber-600 px-4 py-2 rounded-xl font-bold text-xs text-white">Completed Project Log</button>
-                    <button onclick="evaluateCustomQuiz()" class="bg-green-600 px-8 py-2 rounded-xl font-bold text-xs text-white">OK (Submit Answers)</button>
+                    <button onclick="viewCompletedProjectsHistory()" class="bg-amber-600 px-3 py-2 rounded-xl font-bold text-xs text-white">Completed Project Log</button>
+                    <button onclick="evaluateCustomQuiz()" class="bg-green-600 px-4 md:px-8 py-2 rounded-xl font-bold text-xs text-white">OK (Submit Answers)</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Account Settings Modal (Updated Option to Edit Subjects) -->
-    <div id="account-settings-modal" class="fixed inset-0 z-[2000] hidden flex items-center justify-center bg-black/50 backdrop-blur-sm">
-        <div class="glass w-11/12 max-w-md p-8 relative text-white">
-            <h2 class="text-xl font-bold mb-6 text-white">Account Settings</h2>
-            <div id="edit-profile-fields" class="space-y-4 max-h-[60vh] overflow-y-auto pr-1 text-slate-900"></div>
-            <button onclick="saveProfileChanges()" class="w-full mt-6 bg-green-600 text-white p-3 rounded-xl font-bold">Save All Changes</button>
-            <button onclick="closeModal('account-settings-modal')" class="absolute top-4 right-4">✕</button>
+    <!-- Account Settings Modal -->
+    <div id="account-settings-modal" class="fixed inset-0 z-[2000] hidden flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div class="glass w-full max-w-md p-6 md:p-8 relative text-white">
+            <h2 class="text-lg md:text-xl font-bold mb-6 text-white">Account Settings</h2>
+            <div id="edit-profile-fields" class="space-y-4 max-h-[60vh] overflow-y-auto pr-1 text-slate-900 text-sm"></div>
+            <button onclick="saveProfileChanges()" class="w-full mt-6 bg-green-600 text-white p-3 rounded-xl font-bold text-sm md:text-base">Save All Changes</button>
+            <button onclick="closeModal('account-settings-modal')" class="absolute top-4 right-4 text-sm">✕</button>
         </div>
     </div>
 
     <!-- Sub-Admin Profile Settings Modal -->
-    <div id="subadmin-profile-modal" class="fixed inset-0 z-[2000] hidden flex items-center justify-center bg-black/50 backdrop-blur-sm text-slate-900 dark:text-white">
-        <div class="glass w-11/12 max-w-md p-8 relative max-h-[85vh] overflow-y-auto text-slate-900 dark:text-white">
-            <h2 class="text-xl font-bold mb-6 text-indigo-400">👤 Sub-Admin Profile Settings</h2>
-            <div class="space-y-4">
+    <div id="subadmin-profile-modal" class="fixed inset-0 z-[2000] hidden flex items-center justify-center bg-black/50 backdrop-blur-sm text-slate-900 dark:text-white p-4">
+        <div class="glass w-full max-w-md p-6 md:p-8 relative max-h-[85vh] overflow-y-auto text-slate-900 dark:text-white">
+            <h2 class="text-lg md:text-xl font-bold mb-6 text-indigo-400">👤 Sub-Admin Profile Settings</h2>
+            <div class="space-y-4 text-sm">
                 <div>
                     <label class="block text-xs font-bold mb-1 text-gray-700 dark:text-gray-300">User Name</label>
-                    <input type="text" id="sa-username" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-sm text-slate-900 dark:text-white">
+                    <input type="text" id="sa-username" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-slate-900 dark:text-white">
                 </div>
                 <div>
                     <label class="block text-xs font-bold mb-1 text-gray-700 dark:text-gray-300">Full Name</label>
-                    <input type="text" id="sa-fullname" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-sm text-slate-900 dark:text-white">
+                    <input type="text" id="sa-fullname" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-slate-900 dark:text-white">
                 </div>
                 <div>
                     <label class="block text-xs font-bold mb-1 text-gray-700 dark:text-gray-300">Age</label>
-                    <input type="number" id="sa-age" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-sm text-slate-900 dark:text-white">
+                    <input type="number" id="sa-age" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-slate-900 dark:text-white">
                 </div>
                 <div>
                     <label class="block text-xs font-bold mb-1 text-gray-700 dark:text-gray-300">Birthday</label>
-                    <input type="date" id="sa-dob" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-sm text-slate-900 dark:text-white">
+                    <input type="date" id="sa-dob" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-slate-900 dark:text-white">
                 </div>
                 <div>
                     <label class="block text-xs font-bold mb-1 text-gray-700 dark:text-gray-300">Email Address</label>
-                    <input type="email" id="sa-email" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-sm text-slate-900 dark:text-white">
+                    <input type="email" id="sa-email" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-slate-900 dark:text-white">
                 </div>
                 <div>
                     <label class="block text-xs font-bold mb-1 text-gray-700 dark:text-gray-300">Account Password</label>
                     <div class="relative">
-                        <input type="password" id="sa-pass" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-sm text-slate-900 dark:text-white pr-10">
+                        <input type="password" id="sa-pass" class="w-full p-2 bg-white dark:bg-slate-800 border rounded text-slate-900 dark:text-white pr-10">
                         <button type="button" onclick="togglePasswordVisibility('sa-pass')" class="absolute inset-y-0 right-0 pr-3 flex items-center text-sm text-slate-900 dark:text-white">👁️</button>
                     </div>
                 </div>
@@ -607,34 +694,34 @@
                     <label class="block text-xs font-bold mb-1 text-gray-700 dark:text-gray-300">Assigned Subjects (විෂයන් වෙනස් කිරීම)</label>
                     <div id="sa-subjects-container" class="p-2 bg-slate-200 dark:bg-slate-800 rounded text-xs grid grid-cols-2 gap-1 text-slate-900 dark:text-white max-h-[150px] overflow-y-auto"></div>
                 </div>
-                <button onclick="saveSubAdminProfileChanges()" class="w-full bg-green-600 p-3 rounded-xl font-bold text-white hover:bg-green-700 transition">Save Profile Changes</button>
+                <button onclick="saveSubAdminProfileChanges()" class="w-full bg-green-600 p-3 rounded-xl font-bold text-white hover:bg-green-700 transition text-sm md:text-base">Save Profile Changes</button>
             </div>
             <button onclick="closeModal('subadmin-profile-modal')" class="absolute top-4 right-4 text-xl">✕</button>
         </div>
     </div>
 
     <!-- News Upload Modal -->
-    <div id="news-upload-modal" class="fixed inset-0 z-[2000] hidden flex items-center justify-center bg-black/50 backdrop-blur-sm text-white">
-        <div class="glass w-11/12 max-w-md p-8 relative">
-            <h2 class="text-xl font-bold mb-4">Post Announcement / News Item</h2>
-            <div class="space-y-4 text-slate-900">
-                <textarea id="news-text" placeholder="Announcement text description..." class="w-full p-3 bg-slate-800 text-white rounded-xl h-24 outline-none text-sm"></textarea>
+    <div id="news-upload-modal" class="fixed inset-0 z-[2000] hidden flex items-center justify-center bg-black/50 backdrop-blur-sm text-white p-4">
+        <div class="glass w-full max-w-md p-6 md:p-8 relative">
+            <h2 class="text-lg md:text-xl font-bold mb-4">Post Announcement / News Item</h2>
+            <div class="space-y-4 text-slate-900 text-sm">
+                <textarea id="news-text" placeholder="Announcement text description..." class="w-full p-3 bg-slate-800 text-white rounded-xl h-24 outline-none text-xs md:text-sm"></textarea>
                 <div>
                     <label class="block text-white text-xs mb-1">Font Size Adjustment</label>
                     <select id="news-font-size" class="w-full p-2 bg-slate-800 text-white rounded text-xs">
-                        <option value="text-sm">Small</option>
-                        <option value="text-base" selected>Regular</option>
-                        <option value="text-xl">Large Heading</option>
-                        <option value="text-3xl">Extra Large Banner</option>
+                        <option value="text-xs md:text-sm">Small</option>
+                        <option value="text-sm md:text-base" selected>Regular</option>
+                        <option value="text-base md:text-xl">Large Heading</option>
+                        <option value="text-lg sm:text-2xl md:text-3xl">Extra Large Banner</option>
                     </select>
                 </div>
                 <div>
                     <label class="block text-white text-xs mb-1">Upload Optional Image/Video Attachment</label>
                     <input type="file" id="news-media-file" accept="image/*,video/*" class="w-full text-white text-xs">
                 </div>
-                <button onclick="postNews()" class="w-full bg-blue-600 text-white p-3 rounded-xl font-bold">Upload & Transmit News</button>
+                <button onclick="postNews()" class="w-full bg-blue-600 text-white p-3 rounded-xl font-bold text-sm md:text-base">Upload & Transmit News</button>
             </div>
-            <button onclick="closeModal('news-upload-modal')" class="absolute top-4 right-4">✕</button>
+            <button onclick="closeModal('news-upload-modal')" class="absolute top-4 right-4 text-sm">✕</button>
         </div>
     </div>
 
@@ -686,6 +773,13 @@
         window.generatedOTP = null;
         window.tempUserData = null;
         window.registrationType = null;
+
+        // Forgot password management variables
+        window.fpTargetUser = null;
+        window.fpGeneratedOTP = null;
+        
+        // Active Current Playing Quiz Folder Reference
+        window.activePlayingFolderIndex = null;
 
         // Fetch IP Address
         fetch('https://api.ipify.org?format=json')
@@ -809,7 +903,6 @@
             
             const nameEl = document.getElementById('display-username');
             
-            // Name format modification rule logic
             if(window.currentUser.isMainAdmin) {
                 nameEl.innerText = window.currentUser.username;
             } else if(window.currentUser.isAdmin && window.currentUser.isSubAdmin) {
@@ -825,7 +918,7 @@
             if(window.currentUser.isAdmin) {
                 if (window.currentUser.isSubAdmin) {
                     document.getElementById('sidebar-title').innerText = `${window.currentUser.username} (sub admin)`;
-                    document.getElementById('subadmin-profile-btn').classList.remove('hidden'); // Show Sub-Admin Profile Settings Button
+                    document.getElementById('subadmin-profile-btn').classList.remove('hidden');
                 } else {
                     document.getElementById('sidebar-title').innerText = "Admin Dashboard";
                     document.getElementById('subadmin-profile-btn').classList.add('hidden');
@@ -850,10 +943,92 @@
 
         function generateVerificationOTP() { return Math.floor(100000 + Math.random() * 900000).toString(); }
 
-        // Core Email Validation Checker Logic
         function checkIfEmailExists(email) {
             if(window.mainAdminAccount.email === email) return true;
             return window.users.some(u => u.email === email);
+        }
+
+        window.openForgotPasswordModal = function() {
+            document.getElementById('fp-email-input').value = "";
+            document.getElementById('fp-otp-input').value = "";
+            document.getElementById('fp-new-pass').value = "";
+            
+            document.getElementById('fp-step-email').classList.remove('hidden');
+            document.getElementById('fp-step-otp').classList.add('hidden');
+            document.getElementById('fp-step-password').classList.add('hidden');
+            
+            window.fpTargetUser = null;
+            window.fpGeneratedOTP = null;
+            
+            openModal('forgot-password-modal');
+        }
+
+        window.sendPasswordResetOTP = function() {
+            const email = document.getElementById('fp-email-input').value.trim();
+            if(!email) { alert("Please input your email address!"); return; }
+
+            let matchedUser = null;
+            if(window.mainAdminAccount.email === email) {
+                matchedUser = Object.assign({}, window.mainAdminAccount, { isMainAdmin: true });
+            } else {
+                matchedUser = window.users.find(u => u.email === email);
+            }
+
+            if(!matchedUser) {
+                alert("This email address is not registered in our database!");
+                return;
+            }
+
+            window.fpTargetUser = matchedUser;
+            window.fpGeneratedOTP = generateVerificationOTP();
+
+            const emailParams = {
+                to_name: matchedUser.fullName || matchedUser.username,
+                to_email: email,
+                message: `ඔබගේ මුරපදය අලුත් කිරීමේ කේතය (Password Reset Verification Code): ${window.fpGeneratedOTP}`
+            };
+
+            emailjs.send("service_wn9gfdd", "template_ir0724z", emailParams)
+                .then(() => {
+                    alert("A password reset validation token has been successfully transmitted to your email!");
+                    document.getElementById('fp-step-email').classList.add('hidden');
+                    document.getElementById('fp-step-otp').classList.remove('hidden');
+                }, () => { alert("Failed to transmit verification code."); });
+        }
+
+        window.verifyPasswordResetOTP = function() {
+            const otpVal = document.getElementById('fp-otp-input').value.trim();
+            if(otpVal === window.fpGeneratedOTP) {
+                alert("Security token validated! Proceed to enter your new password.");
+                document.getElementById('fp-step-otp').classList.add('hidden');
+                document.getElementById('fp-step-password').classList.remove('hidden');
+            } else {
+                alert("Invalid security token! Please verify and enter again.");
+            }
+        }
+
+        window.updateUserPassword = function() {
+            const newPassword = document.getElementById('fp-new-pass').value.trim();
+            if(!newPassword) { alert("Password cannot be blank!"); return; }
+
+            if(window.fpTargetUser.isMainAdmin) {
+                window.mainAdminAccount.password = newPassword;
+                set(ref(ref(db, 'mainAdminAccount')), window.mainAdminAccount).then(() => {
+                    alert("Main Admin account password successfully updated!");
+                    closeModal('forgot-password-modal');
+                    openModal('signin-modal');
+                });
+            } else {
+                const idx = window.users.findIndex(u => u.email === window.fpTargetUser.email);
+                if(idx !== -1) {
+                    window.users[idx].password = newPassword;
+                    set(ref(db, 'users'), window.users).then(() => {
+                        alert("Your account password has been successfully re-aligned!");
+                        closeModal('forgot-password-modal');
+                        openModal('signin-modal');
+                    });
+                }
+            }
         }
 
         window.handleRegistration = function(event) {
@@ -920,7 +1095,6 @@
             let checkedSubs = [];
             document.querySelectorAll('input[name="areg-subs"]:checked').forEach(c => { checkedSubs.push(c.value); });
 
-            // If no items selected, auto load all core 6 and group subjects
             if(checkedSubs.length === 0) {
                 checkedSubs = ["බුද්ධ ධර්මය", "සිංහල", "ඉතිහාසය", "ගණිතය", "ඉංග්‍රීසි", "විද්‍යාව", "පුරවැසි අධ්‍යාපනය", "භූගෝල විද්‍යාව", "ව්‍යවසායකත්වය", "දෙමළ", "ව්‍යාපාර හා ගිණුම්කරණ අධ්‍යාපනය", "නාට්‍ය හා රංගකලාව", "සංගීතය", "නැටුම්", "චිත්‍ර", "සිංහල සාහිත්‍ය රසාස්වාදය", "තොරතුරු හා සන්නිවේදන තාක්ෂණය", "සෞඛ්‍ය හා ශාරීරික අධ්‍යාපනය", "කෘෂි හා ආහාර තාක්ෂණය", "ගෘහ ආර්ථික විද්‍යාව"];
             }
@@ -1003,7 +1177,6 @@
             });
         }
 
-        // Sub Admin Search Keypress Triggers
         window.handleAdminSearchKeyPress = function(e) {
             if(e.key === 'Enter') window.viewAdminsList();
         }
@@ -1021,7 +1194,7 @@
                 matchCount++;
 
                 const d = document.createElement('div');
-                d.className = "p-4 glass bg-slate-800 rounded-xl text-xs space-y-1 text-white border border-white/10";
+                d.className = "p-4 glass bg-slate-800 rounded-xl text-xs space-y-1 text-white border border-white/10 shadow";
                 d.innerHTML = `
                     <p><b class="text-emerald-400">Username:</b> ${adm.username}</p>
                     <p><b>Full Name:</b> ${adm.fullName}</p>
@@ -1036,7 +1209,6 @@
             if(matchCount === 0) container.innerHTML = `<p class="text-gray-400 italic text-center py-4">No sub-admins found.</p>`;
         }
 
-        // Student Search Keypress Triggers
         window.handleStudentSearchKeyPress = function(e) {
             if(e.key === 'Enter') window.viewUsersList();
         }
@@ -1054,7 +1226,7 @@
                 matchCount++;
 
                 const d = document.createElement('div');
-                d.className = "p-4 glass bg-slate-900/40 rounded-xl text-xs space-y-1 text-slate-900 dark:text-white border border-white/5";
+                d.className = "p-4 glass bg-slate-900/40 rounded-xl text-xs space-y-1 text-slate-900 dark:text-white border border-white/5 shadow";
                 d.innerHTML = `
                     <p><b class="text-indigo-400">Student Username:</b> ${st.username}</p>
                     <p><b>Full Name:</b> ${st.fullName}</p>
@@ -1087,7 +1259,7 @@
                 if(config.gText) document.getElementById('custom-body').style.setProperty('color', config.gText, 'important');
                 if(config.gHeadSize) {
                     const head = document.getElementById('main-hub-title');
-                    if(head) head.className = `font-bold italic ${config.gHeadSize}`;
+                    if(head) head.className = `font-bold italic ${config.gHeadSize} break-words text-center`;
                 }
             }, { onlyOnce: true });
         }
@@ -1104,9 +1276,9 @@
             subList.forEach(sub => {
                 if(!sub) return;
                 const box = document.createElement('div');
-                box.className = "glass p-8 text-center cursor-pointer hover:border-blue-500 hover:scale-105 transition-all group text-slate-900 dark:text-white";
+                box.className = "glass p-6 md:p-8 text-center cursor-pointer hover:border-blue-500 hover:scale-105 transition-all group text-slate-900 dark:text-white shadow";
                 box.onclick = () => { window.selectedSubject = sub; window.openSubjectActionHub(); };
-                box.innerHTML = `<div class="text-4xl mb-4">📘</div><h3 class="font-bold text-lg group-hover:text-blue-400">${sub}</h3>`;
+                box.innerHTML = `<div class="text-3xl md:text-4xl mb-4">📘</div><h3 class="font-bold text-base md:text-lg group-hover:text-blue-400">${sub}</h3>`;
                 grid.appendChild(box);
             });
         }
@@ -1119,54 +1291,98 @@
         window.renderAdminPublishGrid = function() {
             const container = document.getElementById('admin-subject-buttons');
             container.innerHTML = '';
-            
-            // Modified logic: Admins and Sub-Admins will see all 20 subjects to publish files
             const activeSubs = ["බුද්ධ ධර්මය", "සිංහල", "ඉතිහාසය", "ගණිතය", "ඉංග්‍රීසි", "විද්‍යාව", "පුරවැසි අධ්‍යාපනය", "භූගෝල විද්‍යාව", "ව්‍යවසායකත්වය", "දෙමළ", "ව්‍යාපාර හා ගිණුම්කරණ අධ්‍යාපනය", "නාට්‍ය හා රංගකලාව", "සංගීතය", "නැටුම්", "චිත්‍ර", "සිංහල සාහිත්‍ය රසාස්වාදය", "තොරතුරු හා සන්නිවේදන තාක්ෂණය", "සෞඛ්‍ය හා ශාරීරික අධ්‍යාපනය", "කෘෂි හා ආහාර තාක්ෂණය", "ගෘහ ආර්ථික විද්‍යාව"];
             
             activeSubs.forEach(sub => {
                 const b = document.createElement('button');
-                b.className = "p-3 bg-slate-800 rounded-lg text-xs text-white hover:bg-green-600 transition";
+                b.className = "p-3 bg-slate-800 rounded-lg text-xs text-white hover:bg-green-600 transition truncate";
                 b.innerText = sub;
                 b.onclick = () => { window.selectedSubject = sub; closeModal('admin-publish-modal'); openModal('admin-upload-path-modal'); };
                 container.appendChild(b);
             });
         }
 
-        window.openAddedPollsModal = function() {
-            const container = document.getElementById('added-polls-list');
-            container.innerHTML = '';
-            let totalPollsFound = 0;
+        // NEW METHOD: OPENS SUBJECT BOXES MODAL WHEN "ADDED POLLS" IS CLICKED BY ADMIN
+        window.openAdminPollsSubjectsModal = function() {
+            const grid = document.getElementById('admin-polls-subjects-grid');
+            grid.innerHTML = '';
+            const activeSubs = ["බුද්ධ ධර්මය", "සිංහල", "ඉතිහාසය", "ගණිතය", "ඉංග්‍රීසි", "විද්‍යාව", "පුරවැසි අධ්‍යාපනය", "භූගෝල විද්‍යාව", "ව්‍යවසායකත්වය", "දෙමළ", "ව්‍යාපාර හා ගිණුම්කරණ අධ්‍යාපනය", "නාට්‍ය හා رංගකලාව", "සංගීතය", "නැටුම්", "චිත්‍ර", "සිංහල සාහිත්‍ය රසාස්වාදය", "තොරතුරු හා සන්නිවේදන තාක්ෂණය", "සෞඛ්‍ය හා ශාරීරික අධ්‍යාපනය", "කෘෂි හා ආහාර තාක්ෂණය", "ගෘහ ආර්ථික විද්‍යාව"];
 
-            for (let sub in window.customPolls) {
-                const subPolls = window.customPolls[sub];
-                if (subPolls && subPolls.length > 0) {
-                    totalPollsFound++;
-                    const block = document.createElement('div');
-                    block.className = "p-4 bg-slate-800 rounded-xl border border-purple-500/20 mb-2 text-white";
-                    block.innerHTML = `<h3 class="font-bold text-md text-purple-300 mb-2 border-b pb-1">Subject: ${sub}</h3>`;
-                    
-                    subPolls.forEach((poll, idx) => {
-                        const item = document.createElement('div');
-                        item.className = "p-3 bg-white/5 rounded-lg text-xs mb-2 flex justify-between items-start";
-                        item.innerHTML = `
-                            <div>
-                                <p class="font-bold text-yellow-400">Q${idx+1}: ${poll.question}</p>
-                                <p class="text-green-400 font-bold mt-1">Correct Ans Index: ${poll.correctIndex}</p>
-                            </div>
-                            <button onclick="deletePollQuestion('${encodeURIComponent(sub)}', ${idx})" class="bg-red-600 text-white font-bold px-2 py-1 rounded ml-4">Remove</button>
-                        `;
-                        block.appendChild(item);
-                    });
-                    container.appendChild(block);
-                }
-            }
-            if(totalPollsFound === 0) container.innerHTML = `<p class="text-gray-400 italic text-center py-10">No polls built.</p>`;
+            activeSubs.forEach(sub => {
+                const box = document.createElement('div');
+                box.className = "glass p-4 text-center cursor-pointer hover:border-purple-500 hover:scale-105 transition-all group bg-slate-800 border border-white/10 shadow";
+                box.onclick = () => { 
+                    window.selectedSubject = sub; 
+                    closeModal('admin-polls-subjects-modal'); 
+                    window.openAddedPollsModal(); 
+                };
+                box.innerHTML = `<div class="text-2xl mb-2">📊</div><h3 class="font-bold text-xs md:text-sm group-hover:text-purple-400">${sub}</h3>`;
+                grid.appendChild(box);
+            });
+            openModal('admin-polls-subjects-modal');
+        }
+
+        // UPDATED METHOD: OPENS SPECIFIC POLLS FOLDERS WITH SEARCH LOGIC
+        window.openAddedPollsModal = function() {
+            document.getElementById('admin-polls-folder-search').value = "";
+            document.getElementById('admin-added-polls-title').innerText = `📊 Admin - ${window.selectedSubject} Polls`;
+            window.renderAdminPollsFolders("");
             openModal('admin-added-polls-modal');
         }
 
-        window.deletePollQuestion = function(encodedSubject, index) {
+        window.handleAdminPollsFolderSearch = function(e) {
+            if(e.key === 'Enter') {
+                window.renderAdminPollsFolders(e.target.value.trim().toLowerCase());
+            }
+        }
+
+        window.renderAdminPollsFolders = function(filterQuery) {
+            const container = document.getElementById('added-polls-list');
+            container.innerHTML = '';
+            
+            const subPolls = window.customPolls[window.selectedSubject];
+            if (!subPolls || subPolls.length === 0) {
+                container.innerHTML = `<p class="text-gray-400 italic text-center py-10">No polls built for this subject.</p>`;
+                return;
+            }
+
+            // Filter and sort so that matched folder title appears on top
+            let foldersToRender = subPolls.map((folder, index) => ({ folder, index }));
+
+            if (filterQuery) {
+                foldersToRender.sort((a, b) => {
+                    const aMatches = a.folder.title.toLowerCase().includes(filterQuery);
+                    const bMatches = b.folder.title.toLowerCase().includes(filterQuery);
+                    if (aMatches && !bMatches) return -1;
+                    if (!aMatches && bMatches) return 1;
+                    return 0;
+                });
+            }
+
+            foldersToRender.forEach(({ folder, fIdx }) => {
+                const folderWrap = document.createElement('div');
+                folderWrap.className = "mb-4 p-4 bg-slate-900/50 rounded-lg border border-white/10 shadow";
+                folderWrap.innerHTML = `<p class="font-bold text-yellow-400 text-sm mb-2">📁 Folder: ${folder.title || "Untitled Folder"}</p>`;
+                
+                folder.questions.forEach((poll, idx) => {
+                    const item = document.createElement('div');
+                    item.className = "p-3 bg-white/5 rounded-lg text-xs mb-2 flex justify-between items-start";
+                    item.innerHTML = `
+                        <div>
+                            <p class="font-bold text-gray-300">Q${idx+1}: ${poll.question}</p>
+                            <p class="text-green-400 font-bold mt-1">Correct Ans Index: ${poll.correctIndex}</p>
+                        </div>
+                        <button onclick="deletePollQuestion('${encodeURIComponent(window.selectedSubject)}', ${fIdx}, ${idx})" class="bg-red-600 text-white font-bold px-2 py-1 rounded ml-4 whitespace-nowrap">Remove</button>
+                    `;
+                    folderWrap.appendChild(item);
+                });
+                container.appendChild(folderWrap);
+            });
+        }
+
+        window.deletePollQuestion = function(encodedSubject, folderIdx, index) {
             const subject = decodeURIComponent(encodedSubject);
-            const targetPoll = window.customPolls[subject][index];
+            const targetPoll = window.customPolls[subject][folderIdx].questions[index];
 
             if(window.currentUser.isSubAdmin && targetPoll.uploadedBy !== window.currentUser.username) {
                 alert("Permission Denied!");
@@ -1174,13 +1390,16 @@
             }
 
             if(confirm("Are you sure?")) {
-                window.customPolls[subject].splice(index, 1);
-                set(ref(db, 'customPolls'), window.customPolls).then(() => { window.openAddedPollsModal(); });
+                window.customPolls[subject][folderIdx].questions.splice(index, 1);
+                if(window.customPolls[subject][folderIdx].questions.length === 0) {
+                    window.customPolls[subject].splice(folderIdx, 1);
+                }
+                set(ref(db, 'customPolls'), window.customPolls).then(() => { window.renderAdminPollsFolders(document.getElementById('admin-polls-folder-search').value.trim().toLowerCase()); });
             }
         }
 
         window.openPastPaperUploadForm = function() { closeModal('admin-upload-path-modal'); openModal('admin-pastpaper-form-modal'); }
-        window.openMCQCreator = function() { closeModal('admin-upload-path-modal'); window.tempQuestionsList = []; window.updateAdminMCQFormUI(); openModal('admin-mcq-setup-modal'); }
+        window.openMCQCreator = function() { closeModal('admin-upload-path-modal'); document.getElementById('mcq-folder-title').value = ''; window.tempQuestionsList = []; window.updateAdminMCQFormUI(); openModal('admin-mcq-setup-modal'); }
 
         window.saveDetailedPastPaper = function() {
             const title = document.getElementById('pp-title').value.trim();
@@ -1238,17 +1457,168 @@
 
             window.tempQuestionsList.push({ question: q, options: [o1, o2, o3, o4], correctIndex: correct, uploadedBy: window.currentUser.username });
             document.getElementById('setup-q-text').value = '';
+            document.getElementById('setup-opt-1').value = '';
+            document.getElementById('setup-opt-2').value = '';
+            document.getElementById('setup-opt-3').value = '';
+            document.getElementById('setup-opt-4').value = '';
+            document.getElementById('setup-correct-idx').value = '';
             window.updateAdminMCQFormUI();
         }
 
         window.updateAdminMCQFormUI = function() { document.getElementById('total-added-count').innerText = window.tempQuestionsList.length; }
+        
         window.saveAndPublishCustomPoll = function() {
+            const folderTitle = document.getElementById('mcq-folder-title').value.trim() || "Untitled MCQ Folder";
+            if(window.tempQuestionsList.length === 0) {
+                alert("Please add at least one question!");
+                return;
+            }
             if(!window.customPolls[window.selectedSubject]) window.customPolls[window.selectedSubject] = [];
-            window.customPolls[window.selectedSubject] = window.customPolls[window.selectedSubject].concat(window.tempQuestionsList);
+            
+            // Push as a separate new folder object block to avoid overwriting existing folders
+            window.customPolls[window.selectedSubject].push({
+                title: folderTitle,
+                timestamp: new Date().getTime(),
+                questions: window.tempQuestionsList
+            });
+
             set(ref(db, 'customPolls'), window.customPolls).then(() => {
-                alert("Published.");
+                alert("Published Successfully into a dedicated folder!");
                 closeModal('admin-mcq-setup-modal');
             });
+        }
+
+        window.userViewMCQPollFolderView = function() {
+            closeModal('subject-action-modal');
+            document.getElementById('mcq-folder-search-input').value = "";
+            window.renderMCQFolders("");
+            openModal('mcq-folders-modal');
+        }
+
+        window.handleMCQFolderSearch = function(e) {
+            if(e.key === 'Enter') {
+                window.renderMCQFolders(e.target.value.trim().toLowerCase());
+            }
+        }
+
+        window.renderMCQFolders = function(filterQuery) {
+            const container = document.getElementById('mcq-folders-container');
+            container.innerHTML = '';
+            const folders = window.customPolls[window.selectedSubject];
+
+            if(!folders || folders.length === 0) {
+                container.innerHTML = `<p class="text-center py-6 text-gray-400 italic">No MCQ Poll records found.</p>`;
+                return;
+            }
+
+            let foldersToRender = folders.map((folder, index) => ({ folder, index }));
+
+            if (filterQuery) {
+                foldersToRender.sort((a, b) => {
+                    const aMatches = a.folder.title.toLowerCase().includes(filterQuery);
+                    const bMatches = b.folder.title.toLowerCase().includes(filterQuery);
+                    if (aMatches && !bMatches) return -1;
+                    if (!aMatches && bMatches) return 1;
+                    return 0;
+                });
+            }
+
+            foldersToRender.forEach(({ folder, index }) => {
+                const row = document.createElement('div');
+                row.className = "p-4 bg-white/5 border border-white/10 rounded-xl flex justify-between items-center text-xs md:text-sm text-white shadow hover:border-indigo-500 transition";
+                row.innerHTML = `
+                    <div>
+                        <p class="font-bold text-yellow-400 text-sm">📁 ${folder.title}</p>
+                        <p class="text-[11px] text-gray-400 mt-1">Questions: ${folder.questions.length}</p>
+                    </div>
+                    <button onclick="startMCQQuizSession(${index})" class="bg-indigo-600 hover:bg-indigo-700 font-bold px-4 py-2 rounded-xl text-xs">Open Folder</button>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        window.startMCQQuizSession = function(folderIndex) {
+            closeModal('mcq-folders-modal');
+            window.activePlayingFolderIndex = folderIndex;
+            const folder = window.customPolls[window.selectedSubject][folderIndex];
+            
+            window.userSelectedAnswers = {};
+            const container = document.getElementById('quiz-content');
+            container.innerHTML = '';
+            
+            document.getElementById('quiz-title').innerText = `MCQ Poll: ${folder.title}`;
+            document.getElementById('quiz-subtitle').innerText = `Subject: ${window.selectedSubject} | Total Questions: ${folder.questions.length}`;
+            openModal('mcq-player-modal');
+
+            folder.questions.forEach((qItem, index) => {
+                const qBlock = document.createElement('div');
+                qBlock.className = "p-4 md:p-5 bg-white/5 rounded-xl border border-white/10 space-y-3 shadow";
+                qBlock.innerHTML = `
+                    <p class="font-bold text-yellow-400">Question ${index + 1}: ${qItem.question}</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs md:text-sm">
+                        <button class="opt-btn-${index} p-3 border border-white/10 rounded-lg text-left transition truncate flex items-center gap-2" onclick="selectPollOption(this, ${index}, 1)">
+                            <span class="bg-white/10 px-2 py-0.5 rounded text-[10px] font-bold">1</span> ${qItem.options[0]}
+                        </button>
+                        <button class="opt-btn-${index} p-3 border border-white/10 rounded-lg text-left transition truncate flex items-center gap-2" onclick="selectPollOption(this, ${index}, 2)">
+                            <span class="bg-white/10 px-2 py-0.5 rounded text-[10px] font-bold">2</span> ${qItem.options[1]}
+                        </button>
+                        <button class="opt-btn-${index} p-3 border border-white/10 rounded-lg text-left transition truncate flex items-center gap-2" onclick="selectPollOption(this, ${index}, 3)">
+                            <span class="bg-white/10 px-2 py-0.5 rounded text-[10px] font-bold">3</span> ${qItem.options[2]}
+                        </button>
+                        <button class="opt-btn-${index} p-3 border border-white/10 rounded-lg text-left transition truncate flex items-center gap-2" onclick="selectPollOption(this, ${index}, 4)">
+                            <span class="bg-white/10 px-2 py-0.5 rounded text-[10px] font-bold">4</span> ${qItem.options[3]}
+                        </button>
+                    </div>
+                `;
+                container.appendChild(qBlock);
+            });
+        }
+
+        window.selectPollOption = function(btn, questionIdx, optionNum) {
+            document.querySelectorAll(`.opt-btn-${questionIdx}`).forEach(b => b.classList.remove('bg-indigo-600'));
+            btn.classList.add('bg-indigo-600');
+            window.userSelectedAnswers[questionIdx] = optionNum;
+        }
+
+        window.evaluateCustomQuiz = function() {
+            const folder = window.customPolls[window.selectedSubject][window.activePlayingFolderIndex];
+            let score = 0;
+            const totalQuestions = folder.questions.length;
+
+            folder.questions.forEach((q, idx) => {
+                if(window.userSelectedAnswers[idx] === q.correctIndex) {
+                    score++;
+                }
+            });
+
+            closeModal('mcq-player-modal');
+
+            let emoji = "✍️";
+            let advice = "";
+            const ratio = score / totalQuestions;
+
+            if (ratio === 1) {
+                emoji = "🏆";
+                advice = "විශිෂ්ටයි! ඔබ සියලුම ප්‍රශ්න සඳහා නිවැරදි පිළිතුරු ලබා දී ඇත. මෙම දක්ෂතාවය ඉදිරියටත් පවත්වා ගන්න.";
+            } else if (ratio >= 0.75) {
+                emoji = "🥇";
+                advice = "ඉතාමත් හොඳයි! ඔබ ඉහළ ලකුණු ප්‍රමාණයක් ලබාගෙන ඇත. සුළු අඩුපාඩු සකසාගෙන ඒ සාමාර්ථයක් කරා යන්න.";
+            } else if (ratio >= 0.5) {
+                emoji = "🥈";
+                advice = "හොඳ උත්සාහයක්! තවදැඩි ලෙස පුහුණු වන්න, ඔබට මීට වඩා ඉහළ ප්‍රතිඵලයක් අනිවාර්යයෙන්ම ලබාගත හැක.";
+            } else {
+                emoji = "🎯";
+                advice = "අධෛර්යමත් නොවන්න! පෙළපොත් නැවත හොඳින් කියවා ප්‍රශ්න පත්‍රයට නැවත මුහුණ දී ඔබේ ලකුණු මට්ටම ඉහළ නංවා ගන්න.";
+            }
+
+            document.getElementById('result-emoji-container').innerText = emoji;
+            document.getElementById('result-score-details').innerHTML = `
+                <p class="text-white text-base">ලබාගත් ලකුණු ප්‍රමාණය: <span class="text-green-400 font-bold text-xl">${score}</span></p>
+                <p class="text-gray-400 text-xs mt-1">මුළු ප්‍රශ්න ගණනින්: ${score} / ${totalQuestions}</p>
+            `;
+            document.getElementById('result-advice-container').innerText = advice;
+
+            openModal('score-result-modal');
         }
 
         window.openExplorerModal = function(type) {
@@ -1273,10 +1643,10 @@
             subjectData[window.currentExplorerType].forEach((item, index) => {
                 if(filterKeyword && !item.title.toLowerCase().includes(filterKeyword)) return;
                 const row = document.createElement('div');
-                row.className = "p-4 bg-white/5 border border-white/10 rounded-xl flex justify-between items-center text-sm text-white";
+                row.className = "p-4 bg-white/5 border border-white/10 rounded-xl flex justify-between items-center text-xs md:text-sm text-white shadow";
                 row.innerHTML = `
-                    <div><p class="font-bold text-yellow-400">${item.title}</p></div>
-                    <div class="flex gap-2">
+                    <div><p class="font-bold text-yellow-400 break-all pr-2">${item.title}</p></div>
+                    <div class="flex gap-2 flex-shrink-0">
                         <button onclick="viewMediaContent('${encodeURIComponent(window.selectedSubject)}', '${window.currentExplorerType}', ${index})" class="bg-blue-600 px-3 py-1 rounded text-xs">View</button>
                         ${window.currentUser.isAdmin ? `<button onclick="deleteExplorerItem('${encodeURIComponent(window.selectedSubject)}', '${window.currentExplorerType}', ${index})" class="bg-red-600 px-3 py-1 rounded text-xs">Delete</button>` : ''}
                     </div>
@@ -1296,58 +1666,20 @@
         window.viewMediaContent = function(encodedSubject, type, index) {
             const subject = decodeURIComponent(encodedSubject);
             const record = window.uploadedFiles[subject][type][index];
-            document.getElementById('media-content-area').innerHTML = `<iframe src="${record.data}" class="w-full h-[70vh] bg-white"></iframe>`;
+            document.getElementById('media-content-area').innerHTML = `<iframe src="${record.data}" class="w-full h-[65vh] md:h-[70vh] bg-white"></iframe>`;
             openModal('media-viewer-modal');
-        }
-
-        window.userViewMCQPoll = function() {
-            closeModal('subject-action-modal');
-            const targetPoll = window.customPolls[window.selectedSubject];
-            if(!targetPoll) return;
-
-            window.userSelectedAnswers = {};
-            const container = document.getElementById('quiz-content');
-            container.innerHTML = '';
-            openModal('mcq-player-modal');
-
-            targetPoll.forEach((qItem, index) => {
-                const qBlock = document.createElement('div');
-                qBlock.className = "p-5 bg-white/5 rounded-xl border border-white/10 space-y-3";
-                qBlock.innerHTML = `
-                    <p class="font-bold text-yellow-400">Question ${index + 1}: ${qItem.question}</p>
-                    <div class="grid grid-cols-2 gap-2 text-xs">
-                        <button class="opt-btn-${index} p-3 border border-white/10 rounded-lg text-left" onclick="selectPollOption(this, ${index}, 1)">${qItem.options[0]}</button>
-                        <button class="opt-btn-${index} p-3 border border-white/10 rounded-lg text-left" onclick="selectPollOption(this, ${index}, 2)">${qItem.options[1]}</button>
-                        <button class="opt-btn-${index} p-3 border border-white/10 rounded-lg text-left" onclick="selectPollOption(this, ${index}, 3)">${qItem.options[2]}</button>
-                        <button class="opt-btn-${index} p-3 border border-white/10 rounded-lg text-left" onclick="selectPollOption(this, ${index}, 4)">${qItem.options[3]}</button>
-                    </div>
-                `;
-                container.appendChild(qBlock);
-            });
-        }
-
-        window.selectPollOption = function(btn, questionIdx, optionNum) {
-            document.querySelectorAll(`.opt-btn-${questionIdx}`).forEach(b => b.classList.remove('bg-indigo-600'));
-            btn.classList.add('bg-indigo-600');
-            window.userSelectedAnswers[questionIdx] = optionNum;
-        }
-
-        window.evaluateCustomQuiz = function() {
-            alert("Quiz Evaluated.");
-            closeModal('mcq-player-modal');
         }
 
         window.viewCompletedProjectsHistory = function() { alert("Logs Tracked."); }
 
-        // Updated Account Settings Component to enable editing registration info & subjects
         window.openAccountSettings = function() {
             const allSubjects = ["බුද්ධ ධර්මය", "සිංහල", "ඉතිහාසය", "ගණිතය", "ඉංග්‍රීසි", "විද්‍යාව", "පුරවැසි අධ්‍යාපනය", "භූගෝල විද්‍යාව", "ව්‍යවසායකත්වය", "දෙමළ", "ව්‍යාපාර හා ගිණුම්කරණ අධ්‍යාපනය", "නාට්‍ය හා රංගකලාව", "සංගීතය", "නැටුම්", "චිත්‍ර", "සිංහල සාහිත්‍ය රසාස්වාදය", "තොරතුරු හා සන්නිවේදන තාක්ෂණය", "සෞඛ්‍ය හා ශාරීරික අධ්‍යාපනය", "කෘෂි හා ආහාර තාක්ෂණය", "ගෘහ ආර්ථික විද්‍යාව"];
             const currentSubs = window.currentUser.subjects || [];
             
-            let subjectsCheckboxesHtml = `<div class="p-2 bg-slate-800 rounded text-xs grid grid-cols-2 gap-1 text-white">`;
+            let subjectsCheckboxesHtml = `<div class="p-2 bg-slate-800 rounded text-xs grid grid-cols-2 gap-1 text-white max-h-[150px] overflow-y-auto">`;
             allSubjects.forEach(s => {
                 const checked = currentSubs.includes(s) ? 'checked' : '';
-                subjectsCheckboxesHtml += `<label class="flex items-center gap-1"><input type="checkbox" name="edit-user-subs" value="${s}" ${checked}> ${s}</label>`;
+                subjectsCheckboxesHtml += `<label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" name="edit-user-subs" value="${s}" ${checked}> ${s}</label>`;
             });
             subjectsCheckboxesHtml += `</div>`;
 
@@ -1361,7 +1693,7 @@
                     ${!window.currentUser.isAdmin ? `<div><label class='text-xs font-bold text-gray-700'>School</label><input id='e-school' value='${window.currentUser.school || ""}' class='w-full p-2 border rounded outline-none'></div>` : ''}
                     <div><label class='text-xs font-bold text-gray-700'>Email Address</label><input type='email' id='e-email' value='${window.currentUser.email || ""}' class='w-full p-2 border rounded outline-none'></div>
                     <div>
-                        <label class='text-xs font-bold text-gray-700'>Account Password</label>
+                        <label class='text-xs font-bold text-gray-700 Account Password</label>
                         <div class="relative">
                             <input type='password' id='e-pass' value='${window.currentUser.password || ""}' class='w-full p-2 border rounded outline-none pr-10'>
                             <button type="button" onclick="togglePasswordVisibility('e-pass')" class="absolute inset-y-0 right-0 pr-3 flex items-center text-sm">👁️</button>
@@ -1375,191 +1707,6 @@
             `;
             openModal('account-settings-modal');
         }
-
-        window.saveProfileChanges = function() {
-            const newEmail = document.getElementById('e-email').value.trim();
-            const newUsername = document.getElementById('e-username').value.trim();
-
-            // Unique email checker update validation
-            const emailConflict = window.users.some(u => u.email === newEmail && u.email !== window.currentUser.email);
-            if (emailConflict || (window.mainAdminAccount.email === newEmail && window.currentUser.email !== window.mainAdminAccount.email)) {
-                alert("This email account already exists!");
-                return;
-            }
-
-            const updatedSubs = [];
-            document.querySelectorAll('input[name="edit-user-subs"]:checked').forEach(cb => {
-                updatedSubs.push(cb.value);
-            });
-
-            // If sub-admin/user updates and clears all subjects, fallback rule
-            if(updatedSubs.length === 0) {
-                updatedSubs.push("බුද්ධ ධර්මය", "සිංහල", "ඉතිහාසය", "ගණිතය", "ඉංග්‍රීසි", "විද්‍යාව", "පුරවැසි අධ්‍යාපනය", "භූගෝල විද්‍යාව", "ව්‍යවසායකත්වය", "දෙමළ", "ව්‍යාපාර හා ගිණුම්කරණ අධ්‍යාපනය", "නාට්‍ය හා රංගකලාව", "සංගීතය", "නැටුම්", "චිත්‍ර", "සිංහල සාහිත්‍ය රසාස්වාදය", "තොරතුරු හා සන්නිවේදන තාක්ෂණය", "සෞඛ්‍ය හා ශාරීරික අධ්‍යාපනය", "කෘෂි හා ආහාර තාක්ෂණය", "ගෘහ ආර්ථික විද්‍යාව");
-            }
-
-            const oldEmailRef = window.currentUser.email;
-
-            window.currentUser.username = newUsername;
-            window.currentUser.fullName = document.getElementById('e-fullname').value.trim();
-            window.currentUser.age = document.getElementById('e-age').value;
-            window.currentUser.dob = document.getElementById('e-dob').value;
-            if(document.getElementById('e-school')) window.currentUser.school = document.getElementById('e-school').value.trim();
-            window.currentUser.email = newEmail;
-            window.currentUser.password = document.getElementById('e-pass').value.trim();
-            window.currentUser.subjects = updatedSubs;
-
-            const idx = window.users.findIndex(u => u.email === oldEmailRef);
-            if(idx !== -1) {
-                window.users[idx] = window.currentUser;
-                set(ref(db, 'users'), window.users).then(() => {
-                    alert("Account parameters successfully updated!"); 
-                    location.reload();
-                });
-            } else if(window.currentUser.isMainAdmin) {
-                window.mainAdminAccount = Object.assign({}, window.mainAdminAccount, window.currentUser);
-                set(ref(db, 'mainAdminAccount'), window.mainAdminAccount).then(() => {
-                    alert("Main Admin configuration successfully updated!");
-                    location.reload();
-                });
-            }
-        }
-
-        // --- SUB-ADMIN PROFILE SETTINGS LOGIC ---
-        window.openSubAdminProfileSettings = function() {
-            if (!window.currentUser || !window.currentUser.isSubAdmin) return;
-
-            // Load values to fields
-            document.getElementById('sa-username').value = window.currentUser.username;
-            document.getElementById('sa-fullname').value = window.currentUser.fullName || "";
-            document.getElementById('sa-age').value = window.currentUser.age || "";
-            document.getElementById('sa-dob').value = window.currentUser.dob || "";
-            document.getElementById('sa-email').value = window.currentUser.email || "";
-            document.getElementById('sa-pass').value = window.currentUser.password || "";
-
-            // Load Subject checkboxes
-            const allSubjects = ["බුද්ධ ධර්මය", "සිංහල", "ඉතිහාසය", "ගණිතය", "ඉංග්‍රීසි", "විද්‍යාව", "පුරවැසි අධ්‍යාපනය", "භූගෝල විද්‍යාව", "ව්‍යවසායකත්වය", "දෙමළ", "ව්‍යාපාර හා ගිණුම්කරණ අධ්‍යාපනය", "නාට්‍ය හා රංගකලාව", "සංගීතය", "නැටුම්", "චිත්‍ර", "සිංහල සාහිත්‍ය රසාස්වාදය", "තොරතුරු හා සන්නිවේදන තාක්ෂණය", "සෞඛ්‍ය හා ශාරීරික අධ්‍යාපනය", "කෘෂි හා ආහාර තාක්ෂණය", "ගෘහ ආර්ථික විද්‍යාව"];
-            const currentSubs = window.currentUser.subjects || [];
-            
-            const subContainer = document.getElementById('sa-subjects-container');
-            subContainer.innerHTML = '';
-            
-            allSubjects.forEach(s => {
-                const checked = currentSubs.includes(s) ? 'checked' : '';
-                const label = document.createElement('label');
-                label.className = "flex items-center gap-1 cursor-pointer";
-                label.innerHTML = `<input type="checkbox" name="edit-sa-subs" value="${s}" ${checked}> ${s}`;
-                subContainer.appendChild(label);
-            });
-
-            openModal('subadmin-profile-modal');
-        }
-
-        window.saveSubAdminProfileChanges = function() {
-            const newEmail = document.getElementById('sa-email').value.trim();
-            const newUsername = document.getElementById('sa-username').value.trim();
-
-            // Validate unique email
-            const emailConflict = window.users.some(u => u.email === newEmail && u.email !== window.currentUser.email);
-            if (emailConflict || (window.mainAdminAccount.email === newEmail && window.currentUser.email !== window.mainAdminAccount.email)) {
-                alert("This email account already exists!");
-                return;
-            }
-
-            const updatedSubs = [];
-            document.querySelectorAll('input[name="edit-sa-subs"]:checked').forEach(cb => {
-                updatedSubs.push(cb.value);
-            });
-
-            if(updatedSubs.length === 0) {
-                updatedSubs.push("බුද්ධ ධර්මය", "සිංහල", "ඉතිහාසය", "ගණිතය", "ඉංග්‍රීසි", "විද්‍යාව", "පුරවැසි අධ්‍යාපනය", "භූගෝල විද්‍යාව", "ව්‍යවසායකත්වය", "දෙමළ", "ව්‍යාපාර හා ගිණුම්කරණ අධ්‍යාපනය", "නාට්‍ය හා රංගකලාව", "සංගීතය", "නැටුම්", "චිත්‍ර", "සිංහල සාහිත්‍ය රසාස්වාදය", "තොරතුරු හා සන්නිවේදන තාක්ෂණය", "සෞඛ්‍ය හා ශාරීරික අධ්‍යාපනය", "කෘෂි හා ආහාර තාක්ෂණය", "ගෘහ ආර්ථික විද්‍යාව");
-            }
-
-            const oldEmailRef = window.currentUser.email;
-
-            window.currentUser.username = newUsername;
-            window.currentUser.fullName = document.getElementById('sa-fullname').value.trim();
-            window.currentUser.age = document.getElementById('sa-age').value;
-            window.currentUser.dob = document.getElementById('sa-dob').value;
-            window.currentUser.email = newEmail;
-            window.currentUser.password = document.getElementById('sa-pass').value.trim();
-            window.currentUser.subjects = updatedSubs;
-
-            const idx = window.users.findIndex(u => u.email === oldEmailRef);
-            if(idx !== -1) {
-                window.users[idx] = window.currentUser;
-                set(ref(db, 'users'), window.users).then(() => {
-                    alert("Profile parameters successfully updated!"); 
-                    location.reload();
-                });
-            }
-        }
-        // ----------------------------------------
-
-        window.postNews = function() {
-            const text = document.getElementById('news-text').value.trim(); 
-            const size = document.getElementById('news-font-size').value;
-            window.news.push({ text: text, size: size, media: null, type: null });
-            set(ref(db, 'news'), window.news).then(() => { closeModal('news-upload-modal'); window.startNewsCarousel(); });
-        }
-
-        window.removeNewsItem = function(idx) {
-            window.news.splice(idx, 1);
-            set(ref(db, 'news'), window.news).then(() => { window.startNewsCarousel(); });
-        }
-
-        window.renderNews = function() {
-            const container = document.getElementById('announcement-container');
-            if(window.news.length === 0) return;
-            if(window.currentNewsIndex >= window.news.length) window.currentNewsIndex = 0;
-            const item = window.news[window.currentNewsIndex];
-            container.innerHTML = `<p class="${item.size}">${item.text}</p>`;
-        }
-
-        window.startNewsCarousel = function() {
-            if(window.newsRotationInterval) clearInterval(window.newsRotationInterval);
-            window.renderNews();
-            if(window.news.length > 1) {
-                window.newsRotationInterval = setInterval(() => { window.currentNewsIndex++; window.renderNews(); }, 4000); 
-            }
-        }
-
-        // Custom global CSS and styles are injected for customization features
-        window.customizeUserPage = function() {
-            const bgColor = document.getElementById('user-bg-color').value;
-            const customName = document.getElementById('user-custom-name').value.trim();
-            const fontColor = document.getElementById('user-font-color').value;
-            const fontFormat = document.getElementById('user-font-format').value;
-
-            const userStyle = { bgColor, customName, fontColor, fontFormat };
-            localStorage.setItem(`custom_style_${window.currentUser.username}`, JSON.stringify(userStyle));
-            window.loadUserCustomStyle();
-        }
-
-        window.loadUserCustomStyle = function() {
-            const styleStr = localStorage.getItem(`custom_style_${window.currentUser.username}`);
-            if(!styleStr) return;
-            const style = JSON.parse(styleStr);
-
-            if(style.bgColor) document.getElementById('custom-body').style.backgroundColor = style.bgColor;
-            if(style.fontColor) document.getElementById('custom-body').style.color = style.fontColor;
-            
-            if(style.customName) {
-                const nameEl = document.getElementById('display-username');
-                if(nameEl) nameEl.innerText = style.customName;
-            }
-
-            if(style.fontFormat) {
-                const body = document.getElementById('custom-body');
-                body.style.fontWeight = "normal";
-                body.style.fontStyle = "normal";
-                if(style.fontFormat.includes('bold')) body.style.fontWeight = "bold";
-                if(style.fontFormat.includes('italic')) body.style.fontStyle = "italic";
-            }
-        }
-
-        window.renderAdminDashboardInfo = function() {
-            console.log("Admin panel elements synchronized correctly.");
-        };
     </script>
 </body>
 </html>
